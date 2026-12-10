@@ -1,0 +1,24 @@
+#!/bin/sh
+# Copy the working tree into an existing local WordPress installation.
+set -eu
+if [ "$#" -ne 1 ] || [ ! -f "$1/wp-includes/version.php" ] || [ ! -d "$1/wp-content/themes" ] || [ ! -d "$1/wp-content/plugins" ]; then
+    echo 'Usage: scripts/install-local "/path/to/local/wordpress"' >&2
+    exit 1
+fi
+content=$(cd "$1/wp-content" && pwd -P)
+cd "$(dirname "$0")/.."
+if [ ! -f "$content/themes/ipsum/style.css" ]; then
+    echo 'Install Ipsum in Appearance → Themes first, then rerun this command.' >&2
+    exit 1
+fi
+for component in themes/miklic plugins/miklic-sky; do
+    if [ -L "$content/$component" ]; then
+        echo "The destination is a symlink. Check its target before copying: $content/$component" >&2
+        exit 1
+    fi
+done
+for component in themes/miklic plugins/miklic-sky; do
+    mkdir -p "$content/$component"
+    rsync -rt --exclude-from=.gitignore "$component/" "$content/$component/"
+done
+echo 'Copied Miklic and Miklic Sky. Activate them in the local WordPress dashboard.'

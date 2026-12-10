@@ -1,0 +1,160 @@
+{
+	"version": 3,
+	"settings": {
+		"typography": {
+			"fontFamilies": [
+				{
+					"name": "National Park",
+					"slug": "national-park",
+					"fontFamily": "\"National Park\", sans-serif"
+				},
+				{
+					"name": "Libre Franklin",
+					"slug": "libre-franklin",
+					"fontFamily": "\"Libre Franklin\", sans-serif"
+				}
+			]
+		}
+	},
+	"styles": {
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
+			"fontWeight": "400"
+		},
+		"elements": {
+			"link": {
+				":hover": {
+					"color": {
+						"text": "inherit"
+					},
+					"typography": {
+						"textDecoration": "underline"
+					}
+				}
+			},
+			"heading": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
+					"fontWeight": "400"
+				}
+			},
+			"h1": {
+				"typography": {
+					"fontWeight": "600"
+				}
+			},
+			"button": {
+				":hover": {
+					"color": {
+						"background": "transparent",
+						"text": "inherit"
+					}
+				}
+			}
+		},
+		"blocks": {
+			"core/site-title": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
+					"fontWeight": "600"
+				},
+				"elements": {
+					"link": {
+						"typography": {
+							"textDecoration": "none"
+						},
+						":hover": {
+							"color": {
+								"text": "inherit"
+							},
+							"typography": {
+								"textDecoration": "none"
+							}
+						}
+					}
+				}
+			},
+			"core/site-tagline": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--national-park)",
+					"fontWeight": "400"
+				}
+			},
+			"core/post-title": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
+					"fontWeight": "600"
+				},
+				"elements": {
+					"link": {
+						"typography": {
+							"textDecoration": "none"
+						},
+						":hover": {
+							"color": {
+								"text": "inherit"
+							},
+							"typography": {
+								"textDecoration": "none"
+							}
+						}
+					}
+				}
+			},
+			"core/navigation": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--national-park)",
+					"fontWeight": "400"
+				},
+				"elements": {
+					"link": {
+						":hover": {
+							"color": {
+								"text": "inherit"
+							},
+							"typography": {
+								"textDecoration": "none"
+							}
+						}
+					}
+				}
+			},
+			"core/video": {
+				"border": {
+					"radius": {
+						"ref": "styles.blocks.core/image.border.radius"
+					},
+					"width": {
+						"ref": "styles.blocks.core/image.border.width"
+					},
+					"style": {
+						"ref": "styles.blocks.core/image.border.style"
+					},
+					"color": {
+						"ref": "styles.blocks.core/image.border.color"
+					}
+				}
+			},
+			"core/image": {
+				"border": {
+					"color": "rgba(255, 255, 255, 0.25)",
+					"width": "1px",
+					"style": "solid"
+				}
+			},
+			"core/verse": {
+				"typography": {
+					"fontWeight": "400"
+				}
+			}
+		},
+		"css": "/* Current page in the header navigation. */\nheader .wp-block-navigation a[aria-current=\"page\"]:not(:focus-visible) {\n\tcolor: var(--current-page-color, light-dark(black, white));\n}\n\n/* The mobile menu uses the opposite background from the header. */\nheader .has-accent-3-background-color {\n\t--current-page-color: light-dark(white, black);\n}"
+	},
+	"templateParts": [
+		{
+			"name": "home-intro",
+			"title": "Homepage introduction",
+			"area": "uncategorized"
+		}
+	]
+}
