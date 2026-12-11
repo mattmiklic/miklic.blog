@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
- * Version: 1.24.4
+ * Version: 1.24.5
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -93,10 +93,8 @@ add_filter(
 );
 
 function miklic_video_upload(): string {
-	wp_enqueue_script( 'miklic-media-start' );
-
 	return sprintf(
-		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" data-miklic-start-in-view data-src="https://tumblr-video-upload.space.fast/" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
+		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" loading="lazy" src="https://tumblr-video-upload.space.fast/" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
 		esc_attr__( 'Tumblr video upload prototype', 'miklic' )
 	);
 }
@@ -253,7 +251,6 @@ add_action(
 	'init',
 	static function (): void {
 		wp_register_script( 'miklic-lightbox-motion', plugins_url( 'lightbox-motion.js', __FILE__ ), array(), '1.23.41', array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		wp_register_script( 'miklic-media-start', plugins_url( 'media-start.js', __FILE__ ), array(), '1.23.65', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		register_block_style(
 			'core/image',
 			array(
@@ -652,7 +649,7 @@ add_filter(
 add_action(
 	'enqueue_block_assets',
 	static function (): void {
-		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.3' );
+		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.5' );
 		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.1', array( 'strategy' => 'defer' ) );
 
 		if ( is_admin() ) {

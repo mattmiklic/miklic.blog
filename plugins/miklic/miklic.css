@@ -557,11 +557,6 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 	border: 0;
 }
 
-.tumblr-video-upload-frame:not([src]) {
-	/* Keep the navy wrapper visible while the embedded document is unloaded. */
-	visibility: hidden;
-}
-
 @container (width > 582px) {
 	.tumblr-video-upload-frame {
 		/* Match the 24px gap above the buttons. Clip their extra 10px bottom margin. */
