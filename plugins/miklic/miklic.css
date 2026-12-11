@@ -1123,6 +1123,12 @@ body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:
 }
 
 @media (width < 700px) {
+	/* The footer block supplies the gutter. Keep its wide row on the reading column. */
+	body.miklic:not(.miklic-about, .miklic-work) > .wp-site-blocks > footer {
+		padding-inline: 0;
+		--wp--style--global--wide-size: var(--wp--style--global--content-size);
+	}
+
 	/* Follow the centered reading column once it reaches its maximum width. */
 	body.miklic:not(.miklic-about, .miklic-work) > .wp-site-blocks > header {
 		padding-inline: max(0px, calc((100% - var(--wp--style--global--content-size)) / 2 - var(--miklic-page-gutter)));
