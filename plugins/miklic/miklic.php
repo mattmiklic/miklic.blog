@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
- * Version: 1.24.6
+ * Version: 1.24.7
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -639,7 +639,7 @@ add_filter(
 				$tags->set_attribute( 'aria-description', $description );
 			}
 		}
-		wp_enqueue_script( 'miklic-video-lightbox', plugins_url( 'video-lightbox.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.23.84', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_script( 'miklic-video-lightbox', plugins_url( 'video-lightbox.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.24.7', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		return $tags->get_updated_html() . $fallback;
 	},
 	10,

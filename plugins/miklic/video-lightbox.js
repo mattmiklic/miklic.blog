@@ -86,58 +86,22 @@
 		posters.get(video)?.untilFirstFrame();
 	}
 
-	const textSizes = document.querySelector(".tumblr-portfolio #text-sizes video[data-miklic-start-in-view]");
-	const palettes = textSizes?.closest(".wp-block-columns")?.querySelector('video[data-miklic-src$="/dashboard-palettes.mp4"]');
-	const inView = new Set();
-	let palettesStartedAt;
-	let textSizesTimer;
-
-	function leaveGridView(video) {
-		inView.delete(video);
-		if (video === palettes) palettesStartedAt = undefined;
-		if (video === textSizes) clearTimeout(textSizesTimer);
-	}
-
 	function playPreview(video) {
 		const mobilePreview = mobileLayout.matches && video.dataset.miklicMobilePreviewSrc;
 		useSource(video, mobilePreview || video.dataset.miklicPreviewSrc || video.dataset.miklicSrc);
-		video.play().then(() => {
-			if (video === palettes && inView.has(video) && palettesStartedAt === undefined) {
-				palettesStartedAt = performance.now();
-				updateTextSizes();
-			}
-		}).catch(() => {});
+		video.play().catch(() => {});
 	}
-
-	function updateTextSizes() {
-		clearTimeout(textSizesTimer);
-		if (!inView.has(textSizes) || active || reducedMotion.matches || !textSizes.paused) return;
-		if (inView.has(palettes) && !palettes.error) {
-			if (palettesStartedAt === undefined) return;
-			const remaining = palettesStartedAt + 5000 - performance.now();
-			if (remaining > 0) {
-				textSizesTimer = setTimeout(updateTextSizes, remaining);
-				return;
-			}
-		}
-		playPreview(textSizes);
-	}
-
-	palettes?.addEventListener("error", updateTextSizes);
 
 	const threshold = 0.55;
 	const observer = new IntersectionObserver(entries => {
 		for (const { target: video, intersectionRatio } of entries) {
 			if (active?.video === video || reducedMotion.matches) continue;
 			if (intersectionRatio >= threshold) {
-				inView.add(video);
-				if (video !== textSizes) playPreview(video);
+				playPreview(video);
 			} else {
-				leaveGridView(video);
 				video.pause();
 			}
 		}
-		updateTextSizes();
 	}, { threshold });
 
 	// Keep the same media element, including its current time, tracks and volume.
@@ -151,6 +115,7 @@
 	}
 
 	for (const video of videos) {
+		const expandedOnly = video.matches('.tumblr-portfolio #text-sizes video, .tumblr-portfolio video[data-miklic-src$="/dashboard-palettes.mp4"]');
 		const previewControls = video.controls;
 		const preview = document.createElement("div");
 		preview.className = "miklic-video-preview";
@@ -174,10 +139,9 @@
 
 		function updatePreview() {
 			if (video.parentNode !== preview) return;
-			video.controls = previewControls && !reducedMotion.matches;
-			if (reducedMotion.matches) {
+			video.controls = previewControls && !expandedOnly && !reducedMotion.matches;
+			if (expandedOnly || reducedMotion.matches) {
 				observer.unobserve(video);
-				leaveGridView(video);
 				video.pause();
 				releaseSource(video);
 			} else if (video.hasAttribute("data-miklic-start-in-view")) {
@@ -200,12 +164,11 @@
 			stage.style.setProperty("--miklic-video-width", width ? `${width}px` : "100vw");
 			preview.style.aspectRatio = `${bounds.width} / ${bounds.height}`;
 			observer.unobserve(video);
-			active = { video, preview, trigger, updatePreview };
+			active = { video, preview, trigger, updatePreview, expandedOnly };
 			dialog.setAttribute("aria-label", video.dataset.miklicVideoLabel);
 			dialog.showModal();
 			const deferPlay = reducedMotion.matches && Boolean(video.dataset.miklicSrc);
-			const shouldPlay = !reducedMotion.matches && (!video.paused || (video === textSizes && inView.has(video)));
-			leaveGridView(video);
+			const shouldPlay = !reducedMotion.matches && (expandedOnly || !video.paused);
 			if (reducedMotion.matches) video.pause();
 			if (deferPlay) releaseSource(video);
 			else useSource(video, video.dataset.miklicSrc);
@@ -220,13 +183,13 @@
 	function closePlayer() {
 		if (!active || active.closing) return;
 		active.closing = true;
+		if (active.expandedOnly) active.video.pause();
 		motion.closeTo(active.preview.getBoundingClientRect(), restorePlayer);
 	}
 
 	function restorePlayer() {
-		const { video, preview, trigger, updatePreview } = active;
-		if (video === textSizes) video.pause();
-		if (reducedMotion.matches || video.dataset.miklicPreviewSrc || video.dataset.miklicMobilePreviewSrc) releaseSource(video);
+		const { video, preview, trigger, updatePreview, expandedOnly } = active;
+		if (expandedOnly || reducedMotion.matches || video.dataset.miklicPreviewSrc || video.dataset.miklicMobilePreviewSrc) releaseSource(video);
 		play.hidden = true;
 		movePlayer(video, preview, trigger);
 		preview.style.removeProperty("aspect-ratio");
