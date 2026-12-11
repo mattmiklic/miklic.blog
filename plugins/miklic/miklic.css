@@ -342,9 +342,13 @@ body.miklic .wp-lightbox-overlay .scrim,
 	opacity: 1;
 }
 
-body.miklic .wp-lightbox-overlay .scrim {
-	/* Core sets the scrim color inline from the theme background. */
+body.miklic .wp-lightbox-overlay :is(.scrim, .wp-lightbox-caption-panel) {
+	/* WordPress sets both backgrounds inline from the theme palette. */
 	background-color: #000 !important;
+}
+
+body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
+	color: #fff;
 }
 
 body.miklic .wp-lightbox-overlay button {
