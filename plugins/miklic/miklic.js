@@ -1,6 +1,6 @@
 (() => {
 	const root = document.documentElement;
-	const isFrontEnd = document.body?.classList.contains("miklic-sky");
+	const isFrontEnd = document.body?.classList.contains("miklic");
 	if (!isFrontEnd && window.frameElement?.name !== "editor-canvas") return;
 
 	const minuteMs = 60_000;
@@ -65,7 +65,7 @@
 	];
 	sky.push([24, ...sky[0].slice(1)]);
 
-	const clockBlock = document.querySelector(".miklic-sky-clock, .observer-sky-clock");
+	const clockBlock = document.querySelector(".miklic-clock, .miklic-sky-clock, .observer-sky-clock");
 	const time = document.createElement("time");
 	clockBlock?.replaceChildren(time);
 
@@ -266,7 +266,7 @@
 
 		link.style.setProperty("--miklic-link-bleed", `${bleed}px`);
 		link.style.setProperty("--miklic-link-clip", `path("${path} Z")`);
-		link.dataset.skyLinkContour = "";
+		link.dataset.miklicLinkContour = "";
 	}
 
 	function enableTimePicker() {

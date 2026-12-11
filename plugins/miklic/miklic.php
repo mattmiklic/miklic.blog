@@ -1,11 +1,13 @@
 <?php
 /**
- * Plugin Name: Miklic Sky
- * Description: A sky palette and clock based on the visitor's local time and media interactions for the Miklic site on Ipsum.
- * Version: 1.24.0
+ * Plugin Name: Miklic
+ * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
+ * Version: 1.24.1
  * Requires at least: 7.2
  * Requires PHP: 8.0
- * Text Domain: miklic-sky
+ * License: GNU General Public License v2 or later
+ * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ * Text Domain: miklic
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -28,7 +30,7 @@ add_filter(
 add_filter(
 	'body_class',
 	static function ( array $classes ): array {
-		$classes[] = 'miklic-sky';
+		$classes[] = 'miklic';
 		if ( is_single( 'reawakening' ) ) {
 			$classes[] = 'miklic-balanced-intro';
 		}
@@ -80,8 +82,8 @@ add_filter(
 			$classes = explode( ' ', $block['attrs']['className'] ?? '' );
 			if ( array_intersect( array( 'header-search-form', 'miklic-results-search' ), $classes ) ) {
 				$tags->set_attribute( 'enterkeyhint', 'search' );
-				$tags->set_attribute( 'aria-description', __( 'Press Enter to search.', 'miklic-sky' ) );
-				$tags->set_attribute( 'placeholder', __( 'Search', 'miklic-sky' ) );
+				$tags->set_attribute( 'aria-description', __( 'Press Enter to search.', 'miklic' ) );
+				$tags->set_attribute( 'placeholder', __( 'Search', 'miklic' ) );
 			}
 		}
 		return $tags->get_updated_html();
@@ -90,20 +92,20 @@ add_filter(
 	2
 );
 
-function miklic_sky_video_upload(): string {
+function miklic_video_upload(): string {
 	wp_enqueue_script( 'miklic-media-start' );
 
 	return sprintf(
 		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" data-miklic-start-in-view data-src="https://tumblr-video-upload.vercel.app/" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
-		esc_attr__( 'Tumblr video upload prototype', 'miklic-sky' )
+		esc_attr__( 'Tumblr video upload prototype', 'miklic' )
 	);
 }
-add_shortcode( 'miklic_tumblr_video_upload', 'miklic_sky_video_upload' );
+add_shortcode( 'miklic_tumblr_video_upload', 'miklic_video_upload' );
 // Support previously published shortcode blocks.
-add_shortcode( 'observer_tumblr_video_upload', 'miklic_sky_video_upload' );
+add_shortcode( 'observer_tumblr_video_upload', 'miklic_video_upload' );
 
 /** Keep the last two short words of each rendered paragraph together. */
-function miklic_sky_prevent_widows( string $content ): string {
+function miklic_prevent_widows( string $content ): string {
 	$processor = new WP_HTML_Tag_Processor( $content );
 	$boundaries = array( 'BR', 'WBR', 'CODE', 'KBD', 'SAMP', 'IMG', 'SVG', 'MATH', 'IFRAME', 'INPUT', 'VIDEO', 'AUDIO' );
 
@@ -166,13 +168,13 @@ add_filter(
 			return $content;
 		}
 
-		return miklic_sky_prevent_widows( $content );
+		return miklic_prevent_widows( $content );
 	},
 	20
 );
 
 /** Apply small-cap proportions to consecutive capitals in rendered prose. */
-function miklic_sky_style_capitals( string $content ): string {
+function miklic_style_capitals( string $content ): string {
 	$processor = new class( $content ) extends WP_HTML_Tag_Processor {
 		public function style(): string {
 			$protected = array( 'AUDIO', 'CODE', 'KBD', 'MATH', 'PRE', 'SAMP', 'SELECT', 'SVG', 'TEMPLATE', 'VIDEO' );
@@ -227,20 +229,20 @@ add_filter(
 		if ( is_admin() || is_feed() || wp_is_serving_rest_request() || ! in_array( get_post_type(), array( 'post', 'page' ), true ) ) {
 			return $content;
 		}
-		return miklic_sky_style_capitals( $content );
+		return miklic_style_capitals( $content );
 	},
 	30
 );
 
-foreach ( array( 'post-title', 'post-excerpt' ) as $miklic_sky_text_block ) {
+foreach ( array( 'post-title', 'post-excerpt' ) as $miklic_text_block ) {
 	add_filter(
-		'render_block_core/' . $miklic_sky_text_block,
+		'render_block_core/' . $miklic_text_block,
 		static function ( string $content, array $block, WP_Block $instance ): string {
 			$post_type = get_post_type( $instance->context['postId'] ?? 0 );
 			if ( is_admin() || is_feed() || wp_is_serving_rest_request() || ! in_array( $post_type, array( 'post', 'page' ), true ) ) {
 				return $content;
 			}
-			return miklic_sky_style_capitals( $content );
+			return miklic_style_capitals( $content );
 		},
 		10,
 		3
@@ -256,49 +258,49 @@ add_action(
 			'core/image',
 			array(
 				'name'  => 'borderless',
-				'label' => __( 'Borderless', 'miklic-sky' ),
+				'label' => __( 'Borderless', 'miklic' ),
 			)
 		);
 		register_block_style(
 			'core/image',
 			array(
 				'name'  => 'sky-tint',
-				'label' => __( 'Sky Tint', 'miklic-sky' ),
+				'label' => __( 'Sky Tint', 'miklic' ),
 			)
 		);
 		register_block_style(
 			'core/image',
 			array(
 				'name'  => 'skills-demand-demo',
-				'label' => __( 'Live Skills Chart', 'miklic-sky' ),
+				'label' => __( 'Live Skills Chart', 'miklic' ),
 			)
 		);
 		register_block_style(
 			'core/video',
 			array(
 				'name'  => 'video-lightbox',
-				'label' => __( 'Lightbox', 'miklic-sky' ),
+				'label' => __( 'Lightbox', 'miklic' ),
 			)
 		);
 		register_block_style(
 			'core/columns',
 			array(
 				'name'  => 'first-line-baseline',
-				'label' => __( 'First-line Baseline', 'miklic-sky' ),
+				'label' => __( 'First-line Baseline', 'miklic' ),
 			)
 		);
 		register_block_style(
 			'core/group',
 			array(
 				'name'  => 'theme-comparison',
-				'label' => __( 'Theme Comparison', 'miklic-sky' ),
+				'label' => __( 'Theme Comparison', 'miklic' ),
 			)
 		);
 		register_block_style(
 			'core/post-featured-image',
 			array(
 				'name'  => 'project-grid',
-				'label' => __( 'Project Grid', 'miklic-sky' ),
+				'label' => __( 'Project Grid', 'miklic' ),
 			)
 		);
 	}
@@ -318,7 +320,7 @@ add_filter(
 );
 
 /** Tell the browser how much room a grid item occupies before it picks a source. */
-function miklic_sky_grid_image_sizes( string $content, string $sizes, bool $lazy = false ): string {
+function miklic_grid_image_sizes( string $content, string $sizes, bool $lazy = false ): string {
 	$tags = new WP_HTML_Tag_Processor( $content );
 	while ( $tags->next_tag( 'IMG' ) ) {
 		if ( $lazy && 'high' !== $tags->get_attribute( 'fetchpriority' ) ) {
@@ -331,7 +333,7 @@ function miklic_sky_grid_image_sizes( string $content, string $sizes, bool $lazy
 }
 
 /** The thumbnail's available space inside the wide layout, for HTML sizes hints. */
-function miklic_sky_wide_image_layout(): string {
+function miklic_wide_image_layout(): string {
 	$gutter = 'clamp(24px, 2.33vw, 32px)';
 	return "min(1280px - 2 * $gutter, 100vw - 4 * $gutter)";
 }
@@ -377,8 +379,8 @@ add_filter(
 	'render_block_core/columns',
 	static function ( string $content ): string {
 		if ( str_contains( $content, 'id="explore"' ) ) {
-			$wide = miklic_sky_wide_image_layout();
-			return miklic_sky_grid_image_sizes( $content, "(min-width: 782px) calc(($wide - clamp(8px, 2vw, 20px)) / 2), $wide" );
+			$wide = miklic_wide_image_layout();
+			return miklic_grid_image_sizes( $content, "(min-width: 782px) calc(($wide - clamp(8px, 2vw, 20px)) / 2), $wide" );
 		}
 		return $content;
 	}
@@ -389,12 +391,12 @@ add_filter(
 	static function ( string $content, array $block ): string {
 		$classes = explode( ' ', $block['attrs']['className'] ?? '' );
 		if ( in_array( 'tumblr-mobile-previews', $classes, true ) ) {
-			$wide = miklic_sky_wide_image_layout();
+			$wide = miklic_wide_image_layout();
 			$gap  = 'clamp(8px, 2vw, 20px)';
 			$sizes = str_contains( $content, 'columns-3 tumblr-mobile-communities' )
 				? "(max-width: 1024px) calc(($wide - 2 * $gap) / 3), calc(($wide - 5 * $gap) / 6)"
 				: "calc(($wide - 4 * $gap) / 5)";
-			return miklic_sky_grid_image_sizes( $content, $sizes, true );
+			return miklic_grid_image_sizes( $content, $sizes, true );
 		}
 		if ( in_array( 'is-style-theme-comparison', $classes, true ) && ! is_admin() && ! wp_is_serving_rest_request() ) {
 			wp_enqueue_style( 'miklic-theme-comparison', plugins_url( 'theme-comparison.css', __FILE__ ), array(), '1.23.56' );
@@ -430,7 +432,7 @@ add_filter(
 );
 
 /** Use the dark image as the index preview for a light/dark comparison. */
-function miklic_sky_project_preview_blocks( array $blocks ): array {
+function miklic_project_preview_blocks( array $blocks ): array {
 	foreach ( $blocks as &$block ) {
 		$children = $block['innerBlocks'];
 		$classes  = explode( ' ', $block['attrs']['className'] ?? '' );
@@ -442,7 +444,7 @@ function miklic_sky_project_preview_blocks( array $blocks ): array {
 			// The comparison stores light first and dark second.
 			$block = $children[1];
 		} elseif ( $children ) {
-			$block['innerBlocks'] = miklic_sky_project_preview_blocks( $children );
+			$block['innerBlocks'] = miklic_project_preview_blocks( $children );
 		}
 	}
 	return $blocks;
@@ -459,7 +461,7 @@ add_filter(
 
 		$project_content = get_post_field( 'post_content', $post_id, 'raw' );
 		if ( str_contains( $project_content, 'is-style-theme-comparison' ) ) {
-			$project_content = serialize_blocks( miklic_sky_project_preview_blocks( parse_blocks( $project_content ) ) );
+			$project_content = serialize_blocks( miklic_project_preview_blocks( parse_blocks( $project_content ) ) );
 		}
 
 		$preview_key    = metadata_exists( 'post', $post_id, '_miklic_work_preview_images' ) ? '_miklic_work_preview_images' : '_observer_work_preview_images';
@@ -506,10 +508,10 @@ add_filter(
 				$wrapper->set_attribute( 'aria-label', $title );
 			}
 		}
-		$wide = miklic_sky_wide_image_layout();
+		$wide = miklic_wide_image_layout();
 		return preg_replace_callback(
 			'/<img\b[^>]*>/i',
-			static fn() => miklic_sky_grid_image_sizes(
+			static fn() => miklic_grid_image_sizes(
 				'<span class="work-preview-grid">' . implode( '', $images ) . '</span>',
 				"(min-width: 782px) calc(0.4 * ($wide - clamp(24px, 2.33vw, 32px)) - 4px), calc(($wide - 8px) / 2)"
 			),
@@ -585,7 +587,7 @@ add_filter(
 		if ( '' === $label && ! empty( $attrs['id'] ) ) {
 			$label = get_the_title( $attrs['id'] );
 		}
-		$label = $label ?: __( 'Video', 'miklic-sky' );
+		$label = $label ?: __( 'Video', 'miklic' );
 		$tags->set_attribute( 'data-miklic-video-label', $label );
 		$tags->set_attribute( 'aria-label', $label );
 		$fallback = '';
@@ -650,15 +652,15 @@ add_filter(
 add_action(
 	'enqueue_block_assets',
 	static function (): void {
-		wp_enqueue_style( 'miklic-sky', plugins_url( 'sky.css', __FILE__ ), array(), '1.23.86' );
-		wp_enqueue_script( 'miklic-sky', plugins_url( 'sky.js', __FILE__ ), array(), '1.23.81', array( 'strategy' => 'defer' ) );
+		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.1' );
+		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.1', array( 'strategy' => 'defer' ) );
 
 		if ( is_admin() ) {
 			// Give the editor the same resolved Video styles as the front end.
 			$theme_json = WP_Theme_JSON_Resolver::resolve_theme_file_uris( WP_Theme_JSON_Resolver::get_merged_data() );
 			foreach ( $theme_json->get_styles_block_nodes() as $node ) {
 				if ( 'core/video' === ( $node['name'] ?? '' ) ) {
-					wp_add_inline_style( 'miklic-sky', $theme_json->get_styles_for_block( $node ) );
+					wp_add_inline_style( 'miklic', $theme_json->get_styles_for_block( $node ) );
 				}
 			}
 		}

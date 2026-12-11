@@ -22,7 +22,7 @@
 	initial-value: 100%;
 }
 
-:root:where([data-miklic-sky], :has(> body.miklic-sky)) {
+:root:where([data-miklic-sky], :has(> body.miklic)) {
 	color-scheme: light;
 }
 
@@ -30,7 +30,7 @@
 	color-scheme: dark;
 }
 
-:is(body.miklic-sky, .editor-styles-wrapper) {
+:is(body.miklic, .editor-styles-wrapper) {
 	font-synthesis: none;
 	--miklic-work-media-radius: 10px;
 
@@ -62,7 +62,7 @@
 	}
 }
 
-body.miklic-sky,
+body.miklic,
 :root[data-miklic-sky] > body.editor-styles-wrapper {
 	--miklic-day-ground: #f7f8f9;
 	--miklic-night-ground: #131922;
@@ -139,7 +139,7 @@ body.miklic-work {
 }
 
 /* Add one more page gutter on each side of the theme's wide layout. */
-body.miklic-sky {
+body.miklic {
 	--miklic-page-gutter: var(--wp--preset--spacing--40);
 	--miklic-wide-size: min(
 		calc(var(--wp--style--global--wide-size) - 2 * var(--miklic-page-gutter)),
@@ -250,7 +250,7 @@ body.miklic-work main .skills-demand-slot > .skills-demand {
 	mask: url("reader-phone-mask.png") center / 100% 100% no-repeat;
 }
 
-body.miklic-sky #wpadminbar {
+body.miklic #wpadminbar {
 	/* Tint the toolbar from the surface behind it. */
 	--miklic-adminbar-bg: light-dark(
 		color-mix(in srgb, var(--miklic-page-top) 70%, var(--miklic-day-ground)),
@@ -297,20 +297,20 @@ body.miklic-sky #wpadminbar {
 	}
 }
 
-:is(body.miklic-sky, :root[data-miklic-sky] > body.editor-styles-wrapper) :is(.has-base-color, .has-theme-1-color) {
+:is(body.miklic, :root[data-miklic-sky] > body.editor-styles-wrapper) :is(.has-base-color, .has-theme-1-color) {
 	--wp--preset--color--base: var(--miklic-inverse-ink);
 	--wp--preset--color--theme-1: var(--miklic-inverse-ink);
 }
 
-:is(body.miklic-sky, :root[data-miklic-sky] > body.editor-styles-wrapper) .wp-block-separator.is-style-dots:not(.has-text-color, .has-background) {
+:is(body.miklic, :root[data-miklic-sky] > body.editor-styles-wrapper) .wp-block-separator.is-style-dots:not(.has-text-color, .has-background) {
 	color: var(--miklic-muted);
 }
 
-:is(body.miklic-sky, :root[data-miklic-sky] > body.editor-styles-wrapper) .wp-block-comments .wp-block-comment-content:not(.has-background) {
+:is(body.miklic, :root[data-miklic-sky] > body.editor-styles-wrapper) .wp-block-comments .wp-block-comment-content:not(.has-background) {
 	background-color: var(--wp--preset--color--accent-5);
 }
 
-body.miklic-sky .wp-lightbox-overlay {
+body.miklic .wp-lightbox-overlay {
 	color-scheme: dark;
 }
 
@@ -336,18 +336,18 @@ body.miklic-work .miklic-video-dialog .wp-block-video {
 	}
 }
 
-body.miklic-sky .wp-lightbox-overlay .scrim,
+body.miklic .wp-lightbox-overlay .scrim,
 :is(.miklic-video-scrim, .miklic-image-scrim) {
 	background: #000;
 	opacity: 1;
 }
 
-body.miklic-sky .wp-lightbox-overlay .scrim {
+body.miklic .wp-lightbox-overlay .scrim {
 	/* Core sets the scrim color inline from the theme background. */
 	background-color: #000 !important;
 }
 
-body.miklic-sky .wp-lightbox-overlay button {
+body.miklic .wp-lightbox-overlay button {
 	color: white;
 	fill: white !important;
 }
@@ -749,18 +749,18 @@ html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
 	outline-offset: 2px;
 }
 
-body.miklic-sky :where(.has-accent-3-background-color, .has-contrast-background-color, .wp-block-cover.has-base-color) {
+body.miklic :where(.has-accent-3-background-color, .has-contrast-background-color, .wp-block-cover.has-base-color) {
 	--miklic-link-focus-fill: var(--miklic-ground);
 	--miklic-link-focus-text: var(--miklic-ink);
 	--miklic-link-twilight-tint: light-dark(black, white);
 }
 
-body.miklic-sky :where(.wp-block-site-title, .wp-block-post-title) a[href] {
+body.miklic :where(.wp-block-site-title, .wp-block-post-title) a[href] {
 	display: inline-block;
 	max-inline-size: 100%;
 }
 
-body.miklic-sky :is(.wp-site-blocks a[href], a[data-sky-link-contour]):not(:where(
+body.miklic :is(.wp-site-blocks a[href], a[data-miklic-link-contour]):not(:where(
 	.wp-element-button, .wp-block-button__link, .wp-block-file__button,
 	.wp-block-image > a, .wp-block-post-featured-image > a, .wp-block-site-logo a,
 	.wp-block-social-links a, .screen-reader-text, :empty
@@ -779,7 +779,7 @@ body.miklic-sky :is(.wp-site-blocks a[href], a[data-sky-link-contour]):not(:wher
 		--miklic-link-highlight: color-mix(in srgb, var(--miklic-link-twilight-tint, light-dark(white, black)) 22%, transparent);
 	}
 
-	&:not([data-sky-link-contour]) {
+	&:not([data-miklic-link-contour]) {
 		/* Changing fragmentation on hover can rewrap a paragraph. */
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
@@ -794,12 +794,12 @@ body.miklic-sky :is(.wp-site-blocks a[href], a[data-sky-link-contour]):not(:wher
 		}
 	}
 
-	&[data-sky-link-contour]:is(:hover, :focus-visible) {
+	&[data-miklic-link-contour]:is(:hover, :focus-visible) {
 		position: relative;
 		isolation: isolate;
 	}
 
-	&[data-sky-link-contour]:is(:hover, :focus-visible)::before {
+	&[data-miklic-link-contour]:is(:hover, :focus-visible)::before {
 		content: "";
 		position: absolute;
 		inset: calc(-1 * var(--miklic-link-bleed));
@@ -823,7 +823,7 @@ body.miklic-sky :is(.wp-site-blocks a[href], a[data-sky-link-contour]):not(:wher
 	}
 }
 
-:is(body.miklic-sky, .editor-styles-wrapper) .homepage-header-row.is-layout-flex {
+:is(body.miklic, .editor-styles-wrapper) .homepage-header-row.is-layout-flex {
 	align-items: baseline;
 
 	@media (width < 600px) {
@@ -831,7 +831,7 @@ body.miklic-sky :is(.wp-site-blocks a[href], a[data-sky-link-contour]):not(:wher
 	}
 }
 
-body.miklic-sky.home .wp-block-post-template .is-layout-flex:has(> .wp-block-post-title):has(> .wp-block-post-date) {
+body.miklic.home .wp-block-post-template .is-layout-flex:has(> .wp-block-post-title):has(> .wp-block-post-date) {
 	align-items: first baseline;
 
 	& > .wp-block-post-title {
@@ -859,7 +859,7 @@ body.miklic-sky.home .wp-block-post-template .is-layout-flex:has(> .wp-block-pos
 	white-space: pre;
 }
 
-:is(body.miklic-sky, body.editor-styles-wrapper)
+:is(body.miklic, body.editor-styles-wrapper)
 	:is(.wp-block-list, .wp-block-post-content :is(ul, ol):not([class])):not(:where(li *, .has-background)) {
 	padding-inline-start: 0;
 	list-style-position: outside;
@@ -943,7 +943,7 @@ body.miklic-sky.home .wp-block-post-template .is-layout-flex:has(> .wp-block-pos
 	background-color: #fff;
 }
 
-body.miklic-sky:not(.editor-styles-wrapper) {
+body.miklic:not(.editor-styles-wrapper) {
 	/* WordPress already reserves the toolbar's height above the body. */
 	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
 	min-height: calc(100dvh - var(--wp-admin--admin-bar--height, 0px));
@@ -962,7 +962,7 @@ body.miklic-sky:not(.editor-styles-wrapper) {
 	transition: none;
 }
 
-:root:has(.sky-time-dialog[open]) body.miklic-sky.search .wp-block-post-template.is-style-hover-together
+:root:has(.sky-time-dialog[open]) body.miklic.search .wp-block-post-template.is-style-hover-together
 	.wp-block-post > .wp-block-group {
 	transition: none;
 
@@ -971,7 +971,7 @@ body.miklic-sky:not(.editor-styles-wrapper) {
 	}
 }
 
-:is(.miklic-sky-clock, .observer-sky-clock) {
+:is(.miklic-clock, .miklic-sky-clock, .observer-sky-clock) {
 	font-size: var(--wp--preset--font-size--small);
 	line-height: 1.25;
 	text-wrap: pretty;
@@ -988,15 +988,15 @@ body.miklic-balanced-intro .wp-block-post-content > p.alignwide.has-text-align-c
 	}
 }
 
-body.miklic-sky {
+body.miklic {
 	--miklic-control-min-size: 2.5rem;
 	--miklic-control-padding: 0.25rem 1rem;
 	--sky-time-inset: 8px;
 	--sky-time-side: max(var(--sky-time-inset), env(safe-area-inset-right));
 	--sky-time-bottom: max(var(--sky-time-inset), env(safe-area-inset-bottom));
-	--sky-time-surface: color-mix(in oklab, var(--miklic-ground), var(--miklic-accent-tint) 5%);
-	--sky-time-line: color-mix(in oklab, var(--miklic-ink) 24%, transparent);
-	--sky-time-shadow: 0 0.125rem 0.5rem #00000012, 0 0.75rem 2rem #00000016;
+	--miklic-control-surface: color-mix(in oklab, var(--miklic-ground), var(--miklic-accent-tint) 5%);
+	--miklic-control-line: color-mix(in oklab, var(--miklic-ink) 24%, transparent);
+	--miklic-control-shadow: 0 0.125rem 0.5rem #00000012, 0 0.75rem 2rem #00000016;
 }
 
 .sky-time-dialog {
@@ -1005,9 +1005,9 @@ body.miklic-sky {
 	inset-inline-end: var(--sky-time-side);
 	inset-block-end: var(--sky-time-bottom);
 	margin: 0;
-	background: var(--sky-time-surface);
+	background: var(--miklic-control-surface);
 	color: var(--miklic-ink);
-	box-shadow: var(--sky-time-shadow);
+	box-shadow: var(--miklic-control-shadow);
 	font: inherit;
 	position: fixed;
 	inline-size: min(23rem, calc(100% - var(--sky-time-side) - var(--sky-time-inset)));
@@ -1019,14 +1019,14 @@ body.miklic-sky {
 	max-block-size: calc(100% - var(--sky-time-bottom) - var(--sky-time-inset));
 }
 
-body.miklic-sky .wp-site-blocks > header {
+body.miklic .wp-site-blocks > header {
 	--header-control-height: 2.75rem;
 	--header-control-padding: 0.625rem;
 	--header-control-radius: 0.5rem;
 	--header-navigation-gap: 0.75rem;
 }
 
-body.miklic-sky .wp-site-blocks > header :is(
+body.miklic .wp-site-blocks > header :is(
 	.header-search-trigger,
 	.wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content
 ) {
@@ -1102,17 +1102,17 @@ body.miklic-sky .wp-site-blocks > header :is(
 	}
 }
 
-body.miklic-sky .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container {
+body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container {
 	column-gap: var(--header-navigation-gap);
 }
 
 @media (width >= 700px) {
-	body.miklic-sky .wp-site-blocks > header .miklic-header-search-row {
+	body.miklic .wp-site-blocks > header .miklic-header-search-row {
 		column-gap: var(--header-navigation-gap);
 	}
 }
 
-body.miklic-sky .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:is(:hover, :focus-visible) {
+body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:is(:hover, :focus-visible) {
 	border-radius: var(--header-control-radius);
 	background-color: var(--miklic-link-highlight);
 	box-shadow: none;
@@ -1124,7 +1124,7 @@ body.miklic-sky .wp-site-blocks > header .wp-block-navigation__responsive-contai
 
 @media (width < 700px) {
 	/* Follow the centered reading column once it reaches its maximum width. */
-	body.miklic-sky:not(.miklic-about, .miklic-work) > .wp-site-blocks > header {
+	body.miklic:not(.miklic-about, .miklic-work) > .wp-site-blocks > header {
 		padding-inline: max(0px, calc((100% - var(--wp--style--global--content-size)) / 2 - var(--miklic-page-gutter)));
 	}
 
@@ -1200,22 +1200,22 @@ body.miklic-sky .wp-site-blocks > header .wp-block-navigation__responsive-contai
 	background: transparent;
 }
 
-body.miklic-sky .wp-block-search__button-inside .wp-block-search__inside-wrapper {
+body.miklic .wp-block-search__button-inside .wp-block-search__inside-wrapper {
 	padding: 0;
 	border: 0;
 	background: transparent;
 }
 
-body.miklic-sky .wp-block-search__button-inside .wp-block-search__inside-wrapper:focus-within {
+body.miklic .wp-block-search__button-inside .wp-block-search__inside-wrapper:focus-within {
 	outline: none;
 }
 
-body.miklic-sky .wp-site-blocks :is(
+body.miklic .wp-site-blocks :is(
 	textarea,
 	input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"])
 ) {
 	box-sizing: border-box;
-	border: 1px solid var(--sky-time-line);
+	border: 1px solid var(--miklic-control-line);
 	border-radius: 0.5rem;
 	background: var(--wp--preset--color--accent-5);
 	color: var(--miklic-ink);
@@ -1240,11 +1240,11 @@ body.miklic-sky .wp-site-blocks :is(
 	}
 }
 
-body.miklic-sky .wp-block-search .wp-block-search__input {
+body.miklic .wp-block-search .wp-block-search__input {
 	min-inline-size: 0;
 }
 
-body.miklic-sky :is(.header-search-form, .miklic-results-search) input.wp-block-search__input {
+body.miklic :is(.header-search-form, .miklic-results-search) input.wp-block-search__input {
 	appearance: none;
 	font-size: 1rem;
 	padding-inline-end: 2.5rem;
@@ -1254,43 +1254,43 @@ body.miklic-sky :is(.header-search-form, .miklic-results-search) input.wp-block-
 	}
 }
 
-body.miklic-sky .header-search input.wp-block-search__input {
+body.miklic .header-search input.wp-block-search__input {
 	block-size: var(--header-control-height);
 	padding-inline: var(--header-control-padding) 2rem;
-	background: var(--sky-time-surface);
+	background: var(--miklic-control-surface);
 }
 
-body.miklic-sky .wp-block-search .wp-block-search__button {
+body.miklic .wp-block-search .wp-block-search__button {
 	position: relative;
 	flex-shrink: 0;
 	box-sizing: border-box;
 	min-block-size: var(--miklic-control-min-size);
 	padding: var(--miklic-control-padding);
 	border-radius: 999px;
-	background: var(--sky-time-surface);
+	background: var(--miklic-control-surface);
 	color: var(--miklic-ink);
-	box-shadow: var(--sky-time-shadow);
+	box-shadow: var(--miklic-control-shadow);
 }
 
-body.miklic-sky .wp-block-search .wp-block-search__button:focus-visible {
+body.miklic .wp-block-search .wp-block-search__button:focus-visible {
 	outline: 2px solid var(--miklic-ink);
 	outline-offset: 2px;
 }
 
 .sky-time-dialog,
-body.miklic-sky .wp-block-search .wp-block-search__button {
-	--sky-time-frost: blur(6px);
+body.miklic .wp-block-search .wp-block-search__button {
+	--miklic-control-frost: blur(6px);
 	border: 1px solid color-mix(in oklab, var(--miklic-ink) 16%, transparent);
-	background: color-mix(in srgb, var(--sky-time-surface) 78%, transparent);
-	-webkit-backdrop-filter: var(--sky-time-frost);
-	backdrop-filter: var(--sky-time-frost);
+	background: color-mix(in srgb, var(--miklic-control-surface) 78%, transparent);
+	-webkit-backdrop-filter: var(--miklic-control-frost);
+	backdrop-filter: var(--miklic-control-frost);
 }
 
 /* Browsers that don't recognize these preferences still get the default glass. */
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
 	.sky-time-dialog,
-	body.miklic-sky .wp-block-search .wp-block-search__button {
-		background: var(--sky-time-surface);
+	body.miklic .wp-block-search .wp-block-search__button {
+		background: var(--miklic-control-surface);
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
@@ -1331,7 +1331,7 @@ body.miklic-sky .wp-block-search .wp-block-search__button {
 	inset: 50% var(--sky-time-track-inset) auto;
 	block-size: 0.625rem;
 	translate: 0 -50%;
-	border: 1px solid var(--sky-time-line);
+	border: 1px solid var(--miklic-control-line);
 	border-radius: 999px;
 	background: var(--sky-time-spectrum);
 }
@@ -1380,7 +1380,7 @@ body.miklic-sky .wp-block-search .wp-block-search__button {
 
 @media (hover: hover) and (forced-colors: none) {
 	.header-search-trigger:hover,
-	body.miklic-sky .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:hover:not(:focus-visible) {
+	body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:hover:not(:focus-visible) {
 		background-color: var(--wp--preset--color--accent-5);
 	}
 }
@@ -1414,8 +1414,8 @@ body.miklic-sky .wp-block-search .wp-block-search__button {
 	.sky-time-dialog { border-color: CanvasText; }
 	.sky-time-dialog :focus-visible,
 	.header-search-trigger:focus-visible { outline-color: Highlight; }
-	body.miklic-sky .wp-block-search .wp-block-search__button { border-color: CanvasText; }
-	body.miklic-sky .wp-block-search .wp-block-search__button:focus-visible { outline-color: Highlight; }
+	body.miklic .wp-block-search .wp-block-search__button { border-color: CanvasText; }
+	body.miklic .wp-block-search .wp-block-search__button:focus-visible { outline-color: Highlight; }
 	.sky-time-track::before { background: Canvas; }
 	.sky-time-track input::-webkit-slider-thumb { border-color: CanvasText; }
 	.sky-time-track input::-moz-range-thumb { border-color: CanvasText; }

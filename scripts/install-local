@@ -11,14 +11,14 @@ if [ ! -f "$content/themes/ipsum/style.css" ]; then
     echo 'Install Ipsum in Appearance → Themes first, then rerun this command.' >&2
     exit 1
 fi
-for component in themes/miklic plugins/miklic-sky; do
+for component in themes/miklic plugins/miklic; do
     if [ -L "$content/$component" ]; then
         echo "The destination is a symlink. Check its target before copying: $content/$component" >&2
         exit 1
     fi
 done
-for component in themes/miklic plugins/miklic-sky; do
+for component in themes/miklic plugins/miklic; do
     mkdir -p "$content/$component"
     rsync -rt --exclude-from=.gitignore "$component/" "$content/$component/"
 done
-echo 'Copied Miklic and Miklic Sky. Activate them in the local WordPress dashboard.'
+echo 'Copied the Miklic theme and plugin. Activate them in the local WordPress dashboard.'
