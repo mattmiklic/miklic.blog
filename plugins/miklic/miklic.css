@@ -1051,6 +1051,11 @@ body.miklic .wp-site-blocks > header :is(
 	cursor: pointer;
 }
 
+.header-search-trigger > svg {
+	inline-size: 12px;
+	block-size: auto;
+}
+
 .miklic-header-search-row {
 	position: relative;
 }
@@ -1143,6 +1148,11 @@ body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:
 	/* Align the search icon with the content edge while keeping its full tap target. */
 	.miklic-header-search-row > .header-search {
 		margin-inline-end: calc(-1 * var(--header-control-padding));
+	}
+
+	/* Match the 14px of visible artwork in the navigation menu icon. */
+	.header-search-trigger > svg {
+		inline-size: 17px;
 	}
 
 	/* Switch the native navigation controls with the rest of the header. */
