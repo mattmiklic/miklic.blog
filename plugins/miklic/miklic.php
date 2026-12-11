@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
- * Version: 1.24.3
+ * Version: 1.24.4
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -96,7 +96,7 @@ function miklic_video_upload(): string {
 	wp_enqueue_script( 'miklic-media-start' );
 
 	return sprintf(
-		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" data-miklic-start-in-view data-src="https://tumblr-video-upload.vercel.app/" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
+		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" data-miklic-start-in-view data-src="https://tumblr-video-upload.space.fast/" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
 		esc_attr__( 'Tumblr video upload prototype', 'miklic' )
 	);
 }
