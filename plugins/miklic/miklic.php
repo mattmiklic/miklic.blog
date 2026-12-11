@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
- * Version: 1.24.8
+ * Version: 1.24.9
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -649,8 +649,8 @@ add_filter(
 add_action(
 	'enqueue_block_assets',
 	static function (): void {
-		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.8' );
-		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.1', array( 'strategy' => 'defer' ) );
+		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.9' );
+		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.9', array( 'strategy' => 'defer' ) );
 
 		if ( is_admin() ) {
 			// Give the editor the same resolved Video styles as the front end.

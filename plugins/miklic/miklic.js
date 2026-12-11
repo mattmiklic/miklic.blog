@@ -159,7 +159,7 @@
 			time.setAttribute("aria-label", displayTime(hour, minute));
 		}
 
-		if (picker?.dialog.open) picker.showTime(hour, minute, Boolean(preview || cycle));
+		if (picker?.dialog.open) picker.showTime(hour, minute);
 		if (delay !== null && !document.hidden) timer = setTimeout(update, delay);
 	}
 
@@ -429,11 +429,9 @@
 		const dialog = document.createElement("dialog");
 		dialog.id = "sky-time-dialog";
 		dialog.className = "sky-time-dialog";
-		dialog.setAttribute("aria-labelledby", "sky-time-heading");
+		dialog.setAttribute("aria-label", "Sky time");
 		dialog.innerHTML = `
 			<div class="sky-time-controls">
-				<h2 id="sky-time-heading">Sky time</h2>
-				<p class="sky-time-readout"></p>
 				<div class="sky-time-track">
 					<input id="sky-time-slider" type="range" min="0" max="1439" step="1" aria-label="Sky time" autofocus>
 				</div>
@@ -443,7 +441,6 @@
 			</div>
 		`;
 		const slider = dialog.querySelector("#sky-time-slider");
-		const readout = dialog.querySelector(".sky-time-readout");
 		const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 		let pendingUrlTime = null;
 
@@ -457,6 +454,13 @@
 			update();
 		}
 		slider.addEventListener("input", selectSliderTime);
+		dialog.addEventListener("keydown", (event) => {
+			if (!["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key)) return;
+			// The slider already has focus. Let the first Tab reveal it in place.
+			if (event.key === "Tab" && event.target === slider && !slider.hasAttribute("data-keyboard-focus")) event.preventDefault();
+			slider.setAttribute("data-keyboard-focus", "");
+		});
+		dialog.addEventListener("pointerdown", () => slider.removeAttribute("data-keyboard-focus"));
 		slider.addEventListener("pointerdown", (event) => {
 			if (cycle && event.button === 0) selectSliderTime();
 		});
@@ -486,6 +490,7 @@
 			dialog,
 			open() {
 				if (dialog.open) return;
+				slider.removeAttribute("data-keyboard-focus");
 				dialog.showModal();
 				if (!reducedMotion.matches) {
 					const [hour, minute] = selectedTime(new Date());
@@ -493,12 +498,9 @@
 				}
 				update();
 			},
-			showTime(hour, minute, isPreview) {
-				const selectedTime = displayTime(hour, minute);
+			showTime(hour, minute) {
 				slider.valueAsNumber = hour * 60 + minute;
-				slider.setAttribute("aria-valuetext", selectedTime);
-				const sentence = isPreview ? `Previewing ${selectedTime}.` : `Local time is ${selectedTime}.`;
-				if (readout.textContent !== sentence) readout.textContent = sentence;
+				slider.setAttribute("aria-valuetext", displayTime(hour, minute));
 			},
 		};
 	}
