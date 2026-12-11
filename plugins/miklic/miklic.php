@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
- * Version: 1.24.5
+ * Version: 1.24.6
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -308,7 +308,7 @@ add_filter(
 	static function ( string $content, array $block ): string {
 		$classes = explode( ' ', $block['attrs']['className'] ?? '' );
 		if ( array_intersect( array( 'miklic-image-triptych', 'observer-image-triptych' ), $classes ) && ! is_admin() && ! wp_is_serving_rest_request() ) {
-			wp_enqueue_script( 'miklic-image-triptych', plugins_url( 'image-triptych.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.23.40', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_script( 'miklic-image-triptych', plugins_url( 'image-triptych.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.24.6', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 		return $content;
 	},
@@ -649,7 +649,7 @@ add_filter(
 add_action(
 	'enqueue_block_assets',
 	static function (): void {
-		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.5' );
+		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.6' );
 		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.1', array( 'strategy' => 'defer' ) );
 
 		if ( is_admin() ) {

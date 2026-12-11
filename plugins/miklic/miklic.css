@@ -179,7 +179,8 @@ body:is(.miklic-about, .miklic-work) > .wp-site-blocks > header > .wp-block-grou
 body.miklic-work main :is(
 	.work-preview-grid img,
 	.wp-block-image:not(.is-style-borderless) img:not(.miklic-comparison-stage img)
-) {
+),
+body.miklic-work .miklic-triptych-dialog .wp-block-image:not(.is-style-borderless) img {
 	border-width: 0;
 
 	&:not(:focus-visible, :has(:focus-visible)) {
@@ -494,7 +495,8 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 
 @media (width <= 480px) {
 	.tumblr-portfolio .tumblr-mobile-previews .wp-block-gallery.has-nested-images > .wp-block-image > figcaption,
-	.tumblr-portfolio .tumblr-mobile-previews :is(.miklic-image-triptych, .observer-image-triptych) > figcaption {
+	.tumblr-portfolio .tumblr-mobile-previews :is(.miklic-image-triptych, .observer-image-triptych) > figcaption,
+	.miklic-triptych-dialog .wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) > figcaption {
 		font-size: 0.6875rem;
 		hyphens: auto;
 	}
@@ -528,8 +530,9 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 	inline-size: 100%;
 }
 
-.miklic-triptych-preview img {
+.wp-block-gallery.has-nested-images .wp-block-image .miklic-triptych-preview > img {
 	display: block;
+	inline-size: 100%;
 }
 
 .tumblr-interactive-row {
