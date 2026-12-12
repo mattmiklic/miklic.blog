@@ -124,8 +124,9 @@
 		trigger.className = "miklic-video-expand";
 		trigger.setAttribute("aria-haspopup", "dialog");
 		trigger.setAttribute("aria-controls", dialog.id);
-		trigger.setAttribute("aria-label", `Enlarge ${video.dataset.miklicVideoLabel}`);
-		trigger.innerHTML = window.miklicLightbox.expandIcon;
+		trigger.innerHTML = expandedOnly
+			? '<span class="miklic-video-play-icon" aria-hidden="true"></span>'
+			: window.miklicLightbox.expandIcon;
 		video.before(preview);
 		movePlayer(video, preview);
 		preview.append(trigger);
@@ -139,11 +140,14 @@
 
 		function updatePreview() {
 			if (video.parentNode !== preview) return;
+			const action = expandedOnly && !reducedMotion.matches ? "Play" : "Enlarge";
+			trigger.setAttribute("aria-label", `${action} ${video.dataset.miklicVideoLabel}`);
 			video.controls = previewControls && !expandedOnly && !reducedMotion.matches;
 			if (expandedOnly || reducedMotion.matches) {
 				observer.unobserve(video);
 				video.pause();
-				releaseSource(video);
+				// For play-only previews, the paused video is the thumbnail.
+				if (!expandedOnly || video.error) releaseSource(video);
 			} else if (video.hasAttribute("data-miklic-start-in-view")) {
 				observer.observe(video);
 			}
@@ -170,8 +174,7 @@
 			const deferPlay = reducedMotion.matches && Boolean(video.dataset.miklicSrc);
 			const shouldPlay = !reducedMotion.matches && (expandedOnly || !video.paused);
 			if (reducedMotion.matches) video.pause();
-			if (deferPlay) releaseSource(video);
-			else useSource(video, video.dataset.miklicSrc);
+			if (!deferPlay) useSource(video, video.dataset.miklicSrc);
 			play.hidden = !deferPlay;
 			video.controls = !deferPlay;
 			movePlayer(video, stage, play);
@@ -189,7 +192,7 @@
 
 	function restorePlayer() {
 		const { video, preview, trigger, updatePreview, expandedOnly } = active;
-		if (expandedOnly || reducedMotion.matches || video.dataset.miklicPreviewSrc || video.dataset.miklicMobilePreviewSrc) releaseSource(video);
+		if (!expandedOnly && (reducedMotion.matches || video.dataset.miklicPreviewSrc || video.dataset.miklicMobilePreviewSrc)) releaseSource(video);
 		play.hidden = true;
 		movePlayer(video, preview, trigger);
 		preview.style.removeProperty("aspect-ratio");

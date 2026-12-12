@@ -421,6 +421,7 @@ body.miklic .wp-lightbox-overlay :is(.scrim, .wp-lightbox-caption-panel) {
 }
 
 body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
+	margin-inline: 0;
 	color: #fff;
 }
 
@@ -679,18 +680,34 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 	cursor: pointer;
 }
 
-:is(.miklic-video-expand svg, .miklic-triptych-expand svg, .miklic-comparison-expand, .skills-demand-expand) {
+:is(.miklic-video-expand > *, .miklic-triptych-expand svg, .miklic-comparison-expand, .skills-demand-expand) {
 	border-radius: 4px;
 	background-color: rgb(90 90 90 / 25%);
 	backdrop-filter: blur(16px) saturate(180%);
 	opacity: 0;
 }
 
-.miklic-video-preview:hover .miklic-video-expand svg,
+.miklic-video-expand .miklic-video-play-icon {
+	margin: auto;
+	padding: clamp(8px, 2vw, 14px);
+	border-radius: 50%;
+	background-color: rgb(0 0 0 / 48%);
+}
+
+.miklic-video-play-icon::before {
+	content: "";
+	display: block;
+	width: clamp(20px, 4vw, 24px);
+	aspect-ratio: 1;
+	background-color: currentColor;
+	mask: url("lucide-play.svg") center / contain no-repeat;
+}
+
+.miklic-video-preview:hover .miklic-video-expand > *,
 .miklic-triptych-preview:hover .miklic-triptych-expand svg,
 .miklic-comparison-stage:hover .miklic-comparison-expand,
 .skills-demand:hover .skills-demand-expand,
-:root:not([data-miklic-lightbox-pointer]) :is(.miklic-video-expand, .miklic-triptych-expand):focus-visible svg,
+:root:not([data-miklic-lightbox-pointer]) :is(.miklic-video-expand, .miklic-triptych-expand):focus-visible > *,
 :root:not([data-miklic-lightbox-pointer]) :is(.miklic-comparison-expand, .skills-demand-expand):focus-visible {
 	opacity: 1;
 }
@@ -700,7 +717,7 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	:is(.miklic-video-expand svg, .miklic-triptych-expand svg, .miklic-comparison-expand, .skills-demand-expand) {
+	:is(.miklic-video-expand > *, .miklic-triptych-expand svg, .miklic-comparison-expand, .skills-demand-expand) {
 		transition: opacity 200ms ease;
 	}
 }
@@ -887,7 +904,7 @@ body.miklic .wp-lightbox-overlay {
 }
 
 :root:not([data-miklic-lightbox-pointer]) :is(.miklic-comparison-expand, .skills-demand-expand):focus-visible,
-:root:not([data-miklic-lightbox-pointer]) .miklic-video-expand:focus-visible svg {
+:root:not([data-miklic-lightbox-pointer]) .miklic-video-expand:focus-visible > * {
 	outline: 3px auto -webkit-focus-ring-color;
 	outline-offset: 3px;
 }
