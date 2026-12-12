@@ -2,7 +2,7 @@
 Theme Name: Miklic
 Description: A child theme for Ipsum with responsive typography, navigation, post layouts, and comments.
 Template: ipsum
-Version: 1.0.15
+Version: 1.0.16
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 Requires at least: 7.2
@@ -46,13 +46,16 @@ body.miklic {
 	}
 }
 
-/* Comments use plain HTML for both inline code and fenced snippets. */
-.wp-block-comment-content {
-	& :is(code:not(pre code), pre) {
-		background-color: color-mix(in srgb, currentColor 13%, transparent);
+/* Tint the snippet once, even when a Code block wraps code in a pre. */
+:is(.wp-site-blocks, .editor-styles-wrapper) {
+	& :is(code:not(pre code), pre:not(.wp-block-verse)) {
 		border-radius: 0.3em;
 		font-family: ui-monospace, Menlo, Consolas, monospace;
 		font-size: 0.875em;
+
+		&:not(.has-background, .is-style-evening) {
+			background-color: color-mix(in srgb, currentColor 13%, transparent);
+		}
 	}
 
 	& code:not(pre code) {
@@ -62,16 +65,22 @@ body.miklic {
 
 	& pre code {
 		font: inherit;
+		white-space: inherit;
 	}
 
-	/* WordPress strips pre from guest comments and inserts line breaks. */
-	& pre,
-	& p > code:only-child:has(br) {
+	& pre:not(.wp-block-verse),
+	& .wp-block-comment-content p > code:only-child:has(br) {
 		display: block;
-		margin-block-end: 0;
 		padding: 0.75em 1em;
 		overflow-x: auto;
 		white-space: pre;
+	}
+}
+
+/* WordPress strips pre from guest comments and inserts line breaks. */
+.wp-block-comment-content {
+	& :is(pre, p > code:only-child:has(br)) {
+		margin-block-end: 0;
 	}
 
 	& p > code:only-child br {

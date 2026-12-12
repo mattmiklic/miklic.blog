@@ -1,6 +1,15 @@
 # Working on miklic.blog
 
-- Always begin a pull request body you write with `*Co-Authored by [your model name]*` on its own line. Substitute the model writing the text and omit its reasoning effort. If you don't know your model name, tell the user before publishing.
+## Pull requests
+
+- Follow the author's final edit of [PR #1](https://github.com/mattmiklic/miklic.blog/pull/1). Preserve any title or wording the author has edited unless asked to change it.
+- Always begin a pull request body you write with `*Co-authored by [your model name]*` on its own line. Substitute the model writing the text and omit its reasoning effort. If you don't know your model name, tell the user before publishing.
+- Use a single `## What changes` heading. Open with a short paragraph about what the change means for someone using Ipsum on their own site.
+- Follow with concise bullets about what people see or can do. Bold the package or feature name where helpful and include package versions when they change. Put any relevant compatibility or upgrade note in the list.
+- Leave out separate upgrade, testing, and verification sections. Run the checks and report results in the handoff.
+
+## Development
+
 - Keep these packages reusable on any Ipsum site. Keep portfolio integrations, page slugs, media filenames, and site-specific copy in a separate private plugin.
 - Work from this checkout. Use the README to install it on the intended local Studio site. Check its URL, active theme, and active plugin before testing. Discuss changes to repository structure, licensing, and distribution with the owner before publishing. A public Git push and a production WordPress deployment are separate actions.
 - Use the Site Editor first for layout and styling, including responsive block settings, template parts, and Global Styles. Keep Ipsum stock. Put presentation overrides that the editor cannot express in the Miklic child theme. Check for saved editor changes before editing theme files because WordPress gives the saved versions precedence.
