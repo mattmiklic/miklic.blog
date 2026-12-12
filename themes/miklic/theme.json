@@ -46,8 +46,8 @@
 			"button": {
 				":hover": {
 					"color": {
-						"background": "transparent",
-						"text": "inherit"
+						"background": "color-mix(in oklab, var(--wp--preset--color--contrast) 92%, var(--wp--preset--color--base))",
+						"text": "var(--wp--preset--color--base)"
 					}
 				}
 			}

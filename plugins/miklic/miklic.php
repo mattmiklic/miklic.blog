@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Miklic
- * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
- * Version: 1.24.9
+ * Description: Header search, typography, lightboxes, and time-based sky colors for Ipsum and its child themes.
+ * Version: 1.25.0
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -21,6 +21,8 @@ if ( 'ipsum' !== get_template() ) {
 	return;
 }
 
+define( 'MIKLIC_VERSION', '1.25.0' );
+
 // Keep the locally activated weights from being supplemented by Jetpack's catalogue.
 add_filter(
 	'jetpack_google_fonts_list',
@@ -31,15 +33,6 @@ add_filter(
 	'body_class',
 	static function ( array $classes ): array {
 		$classes[] = 'miklic';
-		if ( is_single( 'reawakening' ) ) {
-			$classes[] = 'miklic-balanced-intro';
-		}
-		$page_path = is_page() ? get_page_uri( get_queried_object_id() ) : '';
-		if ( 'about' === $page_path ) {
-			$classes[] = 'miklic-about';
-		} elseif ( 'work' === $page_path || str_starts_with( $page_path, 'work/' ) ) {
-			$classes[] = 'miklic-work';
-		}
 		return $classes;
 	}
 );
@@ -91,16 +84,6 @@ add_filter(
 	10,
 	2
 );
-
-function miklic_video_upload(): string {
-	return sprintf(
-		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" loading="lazy" src="https://tumblr-video-upload.space.fast/" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
-		esc_attr__( 'Tumblr video upload prototype', 'miklic' )
-	);
-}
-add_shortcode( 'miklic_tumblr_video_upload', 'miklic_video_upload' );
-// Support previously published shortcode blocks.
-add_shortcode( 'observer_tumblr_video_upload', 'miklic_video_upload' );
 
 /** Keep the last two short words of each rendered paragraph together. */
 function miklic_prevent_widows( string $content ): string {
@@ -266,13 +249,6 @@ add_action(
 			)
 		);
 		register_block_style(
-			'core/image',
-			array(
-				'name'  => 'skills-demand-demo',
-				'label' => __( 'Live Skills Chart', 'miklic' ),
-			)
-		);
-		register_block_style(
 			'core/video',
 			array(
 				'name'  => 'video-lightbox',
@@ -286,238 +262,50 @@ add_action(
 				'label' => __( 'First-line Baseline', 'miklic' ),
 			)
 		);
-		register_block_style(
-			'core/group',
-			array(
-				'name'  => 'theme-comparison',
-				'label' => __( 'Theme Comparison', 'miklic' ),
-			)
-		);
-		register_block_style(
-			'core/post-featured-image',
-			array(
-				'name'  => 'project-grid',
-				'label' => __( 'Project Grid', 'miklic' ),
-			)
-		);
 	}
 );
 
 add_filter(
-	'render_block_core/gallery',
-	static function ( string $content, array $block ): string {
-		$classes = explode( ' ', $block['attrs']['className'] ?? '' );
-		if ( array_intersect( array( 'miklic-image-triptych', 'observer-image-triptych' ), $classes ) && ! is_admin() && ! wp_is_serving_rest_request() ) {
-			wp_enqueue_script( 'miklic-image-triptych', plugins_url( 'image-triptych.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.24.6', array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		}
-		return $content;
-	},
-	10,
-	2
-);
-
-/** Tell the browser how much room a grid item occupies before it picks a source. */
-function miklic_grid_image_sizes( string $content, string $sizes, bool $lazy = false ): string {
-	$tags = new WP_HTML_Tag_Processor( $content );
-	while ( $tags->next_tag( 'IMG' ) ) {
-		if ( $lazy && 'high' !== $tags->get_attribute( 'fetchpriority' ) ) {
-			$tags->set_attribute( 'loading', 'lazy' );
-		}
-		$auto = 'lazy' === $tags->get_attribute( 'loading' ) ? 'auto, ' : '';
-		$tags->set_attribute( 'sizes', $auto . $sizes );
-	}
-	return $tags->get_updated_html();
-}
-
-/** The thumbnail's available space inside the wide layout, for HTML sizes hints. */
-function miklic_wide_image_layout(): string {
-	$gutter = 'clamp(24px, 2.33vw, 32px)';
-	return "min(1280px - 2 * $gutter, 100vw - 4 * $gutter)";
-}
-
-// Fill the gap between WordPress's small and large portrait sizes on the image CDN.
-add_filter(
-	'wp_calculate_image_srcset',
-	static function ( $sources, $size, $src, $meta, $id ) {
-		if ( ! $sources || ! is_page() || ! function_exists( 'jetpack_photon_url' ) ) {
-			return $sources;
-		}
-		$path = get_page_uri( get_queried_object_id() );
-		if ( ( 'work' !== $path && ! str_starts_with( $path, 'work/' ) )
-			|| ! preg_match( '#^https?://i[0-2]\.wp\.com/#', reset( $sources )['url'] )
-			|| ! wp_image_matches_ratio( $meta['width'], $meta['height'], $size[0], $size[1] ) ) {
-			return $sources;
-		}
-		$original = wp_get_attachment_url( $id );
-		foreach ( array( 144, 192, 256, 400, 480, 960, 1280 ) as $width ) {
-			if ( $width < $meta['width'] && ! isset( $sources[ $width ] ) && $original ) {
-				$sources[ $width ] = array(
-					'url'        => jetpack_photon_url( $original, array( 'w' => $width ) ),
-					'descriptor' => 'w',
-					'value'      => $width,
-				);
-			}
-		}
-		// Core builds the lightbox srcset during block rendering and the inline srcset afterward.
-		if ( 'work/tumblr' === $path && 'tloufans-gallery.png' === wp_basename( $meta['file'] ?? '' ) && ! doing_filter( 'render_block_core/image' ) ) {
-			foreach ( $sources as $width => $source ) {
-				if ( $width < $meta['width'] ) {
-					$sources[ $width ]['url'] = add_query_arg( 'quality', '82', $source['url'] );
-				}
-			}
-		}
-		return $sources;
-	},
-	20,
-	5
-);
-
-add_filter(
-	'render_block_core/columns',
-	static function ( string $content ): string {
-		if ( str_contains( $content, 'id="explore"' ) ) {
-			$wide = miklic_wide_image_layout();
-			return miklic_grid_image_sizes( $content, "(min-width: 782px) calc(($wide - clamp(8px, 2vw, 20px)) / 2), $wide" );
-		}
-		return $content;
-	}
-);
-
-add_filter(
-	'render_block_core/group',
-	static function ( string $content, array $block ): string {
-		$classes = explode( ' ', $block['attrs']['className'] ?? '' );
-		if ( in_array( 'tumblr-mobile-previews', $classes, true ) ) {
-			$wide = miklic_wide_image_layout();
-			$gap  = 'clamp(8px, 2vw, 20px)';
-			$sizes = str_contains( $content, 'columns-3 tumblr-mobile-communities' )
-				? "(max-width: 1024px) calc(($wide - 2 * $gap) / 3), calc(($wide - 5 * $gap) / 6)"
-				: "calc(($wide - 4 * $gap) / 5)";
-			return miklic_grid_image_sizes( $content, $sizes, true );
-		}
-		if ( in_array( 'is-style-theme-comparison', $classes, true ) && ! is_admin() && ! wp_is_serving_rest_request() ) {
-			wp_enqueue_style( 'miklic-theme-comparison', plugins_url( 'theme-comparison.css', __FILE__ ), array(), '1.23.56' );
-			wp_enqueue_script( 'miklic-theme-comparison', plugins_url( 'theme-comparison.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.23.56', array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		}
-		return $content;
-	},
-	10,
-	2
-);
-
-add_filter(
-	'render_block_core/image',
-	static function ( string $content, array $block ): string {
-		$classes = explode( ' ', $block['attrs']['className'] ?? '' );
-		if ( in_array( 'is-style-skills-demand-demo', $classes, true ) && ! is_admin() && ! wp_is_serving_rest_request() ) {
-			$series = get_option( 'miklic_skills_demand_data', array() );
-			if ( empty( $series['periods'] ) || empty( $series['skills'] ) ) {
-				return $content;
-			}
-			$tags = new WP_HTML_Tag_Processor( $content );
-			if ( $tags->next_tag( 'FIGURE' ) ) {
-				$tags->set_attribute( 'data-miklic-chart', wp_json_encode( $series ) );
-				$content = $tags->get_updated_html();
-			}
-			wp_enqueue_style( 'miklic-skills-demand', plugins_url( 'skills-demand.css', __FILE__ ), array(), '1.23.57' );
-			wp_enqueue_script( 'miklic-skills-demand', plugins_url( 'skills-demand.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.23.38', array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		}
-		return $content;
-	},
-	10,
-	2
-);
-
-/** Use the dark image as the index preview for a light/dark comparison. */
-function miklic_project_preview_blocks( array $blocks ): array {
-	foreach ( $blocks as &$block ) {
-		$children = $block['innerBlocks'];
-		$classes  = explode( ' ', $block['attrs']['className'] ?? '' );
-		if (
-			'core/group' === $block['blockName'] &&
-			in_array( 'is-style-theme-comparison', $classes, true ) &&
-			array( 'core/image', 'core/image' ) === array_column( $children, 'blockName' )
-		) {
-			// The comparison stores light first and dark second.
-			$block = $children[1];
-		} elseif ( $children ) {
-			$block['innerBlocks'] = miklic_project_preview_blocks( $children );
-		}
-	}
-	return $blocks;
-}
-
-add_filter(
-	'render_block_core/post-featured-image',
-	static function ( string $content, array $block, WP_Block $instance ): string {
-		$post_id = $instance->context['postId'] ?? 0;
-		$classes = explode( ' ', $block['attrs']['className'] ?? '' );
-		if ( ! $post_id || ! in_array( 'is-style-project-grid', $classes, true ) ) {
+	'miklic_single_post_featured_image',
+	static function ( string $content, array $attrs, int $post_id, string $caption ): string {
+		if ( ! empty( $attrs['isLink'] ) || is_feed() || is_admin() || wp_is_serving_rest_request() ) {
 			return $content;
 		}
 
-		$project_content = get_post_field( 'post_content', $post_id, 'raw' );
-		if ( str_contains( $project_content, 'is-style-theme-comparison' ) ) {
-			$project_content = serialize_blocks( miklic_project_preview_blocks( parse_blocks( $project_content ) ) );
+		$tags = new WP_HTML_Tag_Processor( $content );
+		if ( ! $tags->next_tag( 'figure' ) || $tags->has_class( 'wp-lightbox-container' ) ) {
+			return $content;
 		}
-
-		$preview_key    = metadata_exists( 'post', $post_id, '_miklic_work_preview_images' ) ? '_miklic_work_preview_images' : '_observer_work_preview_images';
-		$preview_images = (array) get_post_meta( $post_id, $preview_key, true );
-		$images         = array();
-		$tags           = new WP_HTML_Tag_Processor( $project_content );
-		while ( count( $images ) < 4 && $tags->next_tag( 'IMG' ) ) {
-			$src = esc_url( (string) $tags->get_attribute( 'src' ) );
-			if ( '' === $src ) {
-				continue;
-			}
-
-			preg_match( '/(?:^|\s)wp-image-(\d+)(?=\s|$)/', (string) $tags->get_attribute( 'class' ), $match );
-			$id  = (int) ( $match[1] ?? 0 );
-			$key = $id ?: $src;
-			$preview_id = $preview_images[ $id ] ?? 0;
-			// A project can omit a detail-page image from its four index thumbnails.
-			if ( false === $preview_id || isset( $images[ $key ] ) ) {
-				continue;
-			}
-
-			$alt        = (string) $tags->get_attribute( 'alt' );
-			$image      = $preview_id ? wp_get_attachment_image( (int) $preview_id, 'large' ) : '';
-			if ( ! $image && $id ) {
-				$image = wp_get_attachment_image( $id, 'large', false, array( 'alt' => $alt ) );
-			}
-			$images[ $key ] = $image ?: sprintf( '<img src="%s" alt="%s" loading="lazy" decoding="async">', $src, esc_attr( $alt ) );
-		}
-
-		// A cover can fill an open slot for projects with fewer stills.
-		$cover_id = (int) get_post_thumbnail_id( $post_id );
-		if ( count( $images ) < 4 && $cover_id && ! isset( $images[ $cover_id ] ) ) {
-			$images[ $cover_id ] = wp_get_attachment_image( $cover_id, 'large' );
-		}
-		if ( ! $images ) {
+		$tags->add_class( 'wp-block-image' );
+		if ( ! $tags->next_tag( 'img' ) || ! $tags->get_attribute( 'src' ) ) {
 			return $content;
 		}
 
-		// Keep the native figure and its project link as a single focus target.
-		$wrapper = new WP_HTML_Tag_Processor( $content );
-		if ( $wrapper->next_tag( 'A' ) ) {
-			$title = wp_strip_all_tags( get_the_title( $post_id ) );
-			if ( '' !== $title ) {
-				$wrapper->set_attribute( 'aria-label', $title );
+		$image_attrs = array( 'lightbox' => array( 'enabled' => true ), 'caption' => $caption );
+		$id = get_post_thumbnail_id( $post_id );
+		if ( $id ) {
+			$image_attrs['id'] = $id;
+			$metadata = wp_get_attachment_metadata( $id );
+			if ( ! empty( $metadata['width'] ) ) {
+				$tags->set_attribute( 'data-miklic-full-width', $metadata['width'] );
 			}
 		}
-		$wide = miklic_wide_image_layout();
-		return preg_replace_callback(
-			'/<img\b[^>]*>/i',
-			static fn() => miklic_grid_image_sizes(
-				'<span class="work-preview-grid">' . implode( '', $images ) . '</span>',
-				"(min-width: 782px) calc(0.4 * ($wide - clamp(24px, 2.33vw, 32px)) - 4px), calc(($wide - 8px) / 2)"
-			),
-			$wrapper->get_updated_html(),
-			1
-		) ?? $content;
+		if ( isset( $attrs['scale'] ) ) {
+			$image_attrs['scale'] = $attrs['scale'];
+		}
+
+		// Let the active Image block supply its own trigger, overlay and interactivity.
+		$html = $tags->get_updated_html();
+		return render_block( array(
+			'blockName'    => 'core/image',
+			'attrs'        => $image_attrs,
+			'innerBlocks'  => array(),
+			'innerHTML'    => $html,
+			'innerContent' => array( $html ),
+		) );
 	},
 	10,
-	3
+	4
 );
 
 add_action(
@@ -617,29 +405,13 @@ add_filter(
 				}
 			}
 		}
-		// On the stacked Tumblr layout the Explore poster can be the largest paint.
-		$poster = $tags->get_attribute( 'poster' );
-		if ( $poster && 'explore' === ( $attrs['anchor'] ?? '' ) && is_page() && 'work/tumblr' === get_page_uri( get_queried_object_id() ) ) {
-			add_filter(
-				'wp_preload_resources',
-				static function ( array $resources ) use ( $poster ): array {
-					$resources[] = array(
-						'href'          => $poster,
-						'as'            => 'image',
-						'media'         => '(max-width: 781px)',
-						'fetchpriority' => 'high',
-					);
-					return $resources;
-				}
-			);
-		}
 		if ( ! empty( $attrs['id'] ) && 'attachment' === get_post_type( $attrs['id'] ) ) {
 			$description = trim( wp_strip_all_tags( get_post_field( 'post_content', $attrs['id'], 'raw' ) ) );
 			if ( '' !== $description ) {
 				$tags->set_attribute( 'aria-description', $description );
 			}
 		}
-		wp_enqueue_script( 'miklic-video-lightbox', plugins_url( 'video-lightbox.js', __FILE__ ), array( 'miklic-lightbox-motion' ), '1.24.7', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_script( 'miklic-video-lightbox', plugins_url( 'video-lightbox.js', __FILE__ ), array( 'miklic-lightbox-motion' ), MIKLIC_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		return $tags->get_updated_html() . $fallback;
 	},
 	10,
@@ -649,8 +421,8 @@ add_filter(
 add_action(
 	'enqueue_block_assets',
 	static function (): void {
-		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.9' );
-		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.9', array( 'strategy' => 'defer' ) );
+		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), MIKLIC_VERSION );
+		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), MIKLIC_VERSION, array( 'strategy' => 'defer' ) );
 
 		if ( is_admin() ) {
 			// Give the editor the same resolved Video styles as the front end.
@@ -662,19 +434,4 @@ add_action(
 			}
 		}
 	}
-);
-
-add_filter(
-	'block_editor_settings_all',
-	static function ( array $settings, WP_Block_Editor_Context $context ): array {
-		// Match the published intro in the editor without depending on its post ID.
-		if ( 'reawakening' === ( $context->post->post_name ?? null ) ) {
-			$settings['styles'][] = array(
-				'css' => '.wp-block-post-content > p.alignwide.has-text-align-center.has-x-large-font-size:first-child { text-wrap: balance; }',
-			);
-		}
-		return $settings;
-	},
-	10,
-	2
 );
