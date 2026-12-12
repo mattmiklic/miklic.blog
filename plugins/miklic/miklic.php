@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Typography, navigation, portfolio media, lightboxes, and time-based sky colors for miklic.blog.
- * Version: 1.24.9
+ * Version: 1.24.35
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -93,8 +93,18 @@ add_filter(
 );
 
 function miklic_video_upload(): string {
+	$url = 'https://tumblr-video-upload.space.fast/';
+	if ( 'local' === wp_get_environment_type() ) {
+		$uploads = wp_get_upload_dir();
+		$preview = '/miklic-tumblr-video/index.html';
+		if ( is_readable( $uploads['basedir'] . $preview ) ) {
+			$url = wp_make_link_relative( $uploads['baseurl'] . $preview );
+		}
+	}
+
 	return sprintf(
-		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" loading="lazy" src="https://tumblr-video-upload.space.fast/" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
+		'<div class="tumblr-video-upload"><iframe class="tumblr-video-upload-frame" loading="lazy" src="%s" title="%s" width="640" height="688" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>',
+		esc_url( $url ),
 		esc_attr__( 'Tumblr video upload prototype', 'miklic' )
 	);
 }
@@ -448,6 +458,49 @@ function miklic_project_preview_blocks( array $blocks ): array {
 }
 
 add_filter(
+	'miklic_single_post_featured_image',
+	static function ( string $content, array $attrs, int $post_id, string $caption ): string {
+		if ( ! empty( $attrs['isLink'] ) || is_feed() || is_admin() || wp_is_serving_rest_request() ) {
+			return $content;
+		}
+
+		$tags = new WP_HTML_Tag_Processor( $content );
+		if ( ! $tags->next_tag( 'figure' ) || $tags->has_class( 'wp-lightbox-container' ) ) {
+			return $content;
+		}
+		$tags->add_class( 'wp-block-image' );
+		if ( ! $tags->next_tag( 'img' ) || ! $tags->get_attribute( 'src' ) ) {
+			return $content;
+		}
+
+		$image_attrs = array( 'lightbox' => array( 'enabled' => true ), 'caption' => $caption );
+		$id = get_post_thumbnail_id( $post_id );
+		if ( $id ) {
+			$image_attrs['id'] = $id;
+			$metadata = wp_get_attachment_metadata( $id );
+			if ( ! empty( $metadata['width'] ) ) {
+				$tags->set_attribute( 'data-miklic-full-width', $metadata['width'] );
+			}
+		}
+		if ( isset( $attrs['scale'] ) ) {
+			$image_attrs['scale'] = $attrs['scale'];
+		}
+
+		// Let the active Image block supply its own trigger, overlay and interactivity.
+		$html = $tags->get_updated_html();
+		return render_block( array(
+			'blockName'    => 'core/image',
+			'attrs'        => $image_attrs,
+			'innerBlocks'  => array(),
+			'innerHTML'    => $html,
+			'innerContent' => array( $html ),
+		) );
+	},
+	10,
+	4
+);
+
+add_filter(
 	'render_block_core/post-featured-image',
 	static function ( string $content, array $block, WP_Block $instance ): string {
 		$post_id = $instance->context['postId'] ?? 0;
@@ -649,8 +702,8 @@ add_filter(
 add_action(
 	'enqueue_block_assets',
 	static function (): void {
-		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.9' );
-		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.9', array( 'strategy' => 'defer' ) );
+		wp_enqueue_style( 'miklic', plugins_url( 'miklic.css', __FILE__ ), array(), '1.24.35' );
+		wp_enqueue_script( 'miklic', plugins_url( 'miklic.js', __FILE__ ), array(), '1.24.33', array( 'strategy' => 'defer' ) );
 
 		if ( is_admin() ) {
 			// Give the editor the same resolved Video styles as the front end.

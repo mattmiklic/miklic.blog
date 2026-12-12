@@ -22,12 +22,31 @@
 	initial-value: 100%;
 }
 
+@property --sky-night-mix {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 0%;
+}
+
+@property --sky-overnight {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 0%;
+}
+
+@property --sky-light-x {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
 :root:where([data-miklic-sky], :has(> body.miklic)) {
 	color-scheme: light;
 }
 
 :root[data-miklic-sky="night"] {
 	color-scheme: dark;
+	--sky-night-mix: 100%;
 }
 
 :is(body.miklic, .editor-styles-wrapper) {
@@ -66,41 +85,73 @@ body.miklic,
 :root[data-miklic-sky] > body.editor-styles-wrapper {
 	--miklic-day-ground: #f7f8f9;
 	--miklic-night-ground: #131922;
-	--miklic-ground: light-dark(var(--miklic-day-ground), var(--miklic-night-ground));
+	--miklic-ground: color-mix(in oklab, var(--miklic-day-ground), var(--miklic-night-ground) var(--sky-night-mix));
+	/* Fade the shared comment tint with the text across the sky. */
+	--miklic-comment-tint: color-mix(in srgb, rgb(255 255 255 / 22%), rgb(0 0 0 / 26%) var(--sky-night-mix));
 	--miklic-into-twilight: min(100%, calc(var(--sky-daylight, 100%) * 2));
 	--miklic-into-day: max(0%, calc(var(--sky-daylight, 100%) * 2 - 100%));
 	--miklic-twilight: calc(var(--miklic-into-twilight) - var(--miklic-into-day));
 
-	/* Matched luminance through twilight keeps the gradient readable as the text changes polarity. */
+	/* Slightly deepen twilight beneath light text so it can stay off-white. */
+	--miklic-twilight-shade: calc(var(--sky-night-mix) * 0.09);
+	--miklic-twilight-top: color-mix(in srgb, #657691, black var(--miklic-twilight-shade));
+	--miklic-twilight-center: color-mix(in srgb, #846d95, black var(--miklic-twilight-shade));
+	--miklic-twilight-bottom: color-mix(in srgb, #a36658, black var(--miklic-twilight-shade));
 	--miklic-sky-top: color-mix(
 		in oklab,
-		color-mix(in oklab, color-mix(in srgb, var(--miklic-night-ground), var(--sky-upper, #16589e) 44%), #657691 var(--miklic-into-twilight)),
+		color-mix(in oklab, color-mix(in srgb, var(--miklic-night-ground), var(--sky-upper, #16589e) 44%), var(--miklic-twilight-top) var(--miklic-into-twilight)),
 		color-mix(in srgb, var(--miklic-day-ground), var(--sky-upper, #16589e) 42%) var(--miklic-into-day)
 	);
 	--miklic-sky-center: color-mix(
 		in oklab,
-		color-mix(in oklab, color-mix(in srgb, var(--miklic-night-ground), var(--sky-middle, #4b95ce) 44%), #846d95 var(--miklic-into-twilight)),
+		color-mix(in oklab, color-mix(in srgb, var(--miklic-night-ground), var(--sky-middle, #4b95ce) 44%), var(--miklic-twilight-center) var(--miklic-into-twilight)),
 		color-mix(in srgb, var(--miklic-day-ground), var(--sky-middle, #4b95ce) 42%) var(--miklic-into-day)
 	);
 	--miklic-sky-bottom: color-mix(
 		in oklab,
-		color-mix(in oklab, color-mix(in srgb, var(--miklic-night-ground), var(--sky-horizon, #b1d9ee) 44%), #a36658 var(--miklic-into-twilight)),
+		color-mix(in oklab, color-mix(in srgb, var(--miklic-night-ground), var(--sky-horizon, #b1d9ee) 44%), var(--miklic-twilight-bottom) var(--miklic-into-twilight)),
 		color-mix(in srgb, var(--miklic-day-ground), var(--sky-horizon, #b1d9ee) 42%) var(--miklic-into-day)
 	);
 
 	--miklic-text-tint: color-mix(in oklab, var(--sky-middle, #4b95ce), var(--sky-horizon, #b1d9ee) 40%);
 	--miklic-accent-tint: var(--sky-middle, #4b95ce);
-	--miklic-twilight-ink: light-dark(black, white);
-	--miklic-ink: color-mix(in oklab, color-mix(in oklab, light-dark(#121d2b, #f1f5fb), var(--miklic-text-tint) 16%), var(--miklic-twilight-ink) var(--miklic-twilight));
-	--miklic-muted: color-mix(in oklab, color-mix(in oklab, light-dark(#202d3f, #e9f0fb), var(--miklic-text-tint) 10%), var(--miklic-twilight-ink) var(--miklic-twilight));
+	--miklic-reflected-light: color-mix(in oklab, var(--sky-horizon), #edf2ff 48%);
+	--miklic-cast-shadow: color-mix(in oklab, var(--sky-middle), #342b47 58%);
+	--miklic-selection-fill: color-mix(in oklab, color-mix(in oklab, #a4bedf, var(--sky-horizon) 12%), #ffdab0 var(--sky-daylight));
+	--miklic-selection-ink: #192d47;
+	--miklic-ink-base: color-mix(in oklab, #121d2b, #f1f5fb var(--sky-night-mix));
+	--miklic-muted-base: color-mix(in oklab, #202d3f, #e9f0fb var(--sky-night-mix));
+	--miklic-secondary-base: color-mix(in oklab, #133052, #e9f2ff var(--sky-night-mix));
+	/* Fade through slate blue in both directions. The endpoints set the settled contrast. */
+	--miklic-ink-dark: #00020b;
+	--miklic-ink-midpoint: #566b91;
+	--miklic-ink-light: #edf0f7;
+	--miklic-ink-first-half: min(100%, calc(2 * var(--sky-night-mix)));
+	--miklic-ink-second-half: max(0%, calc(2 * var(--sky-night-mix) - 100%));
+	--miklic-twilight-ink: color-mix(in oklab,
+		color-mix(in oklab, var(--miklic-ink-dark), var(--miklic-ink-midpoint) var(--miklic-ink-first-half)),
+		var(--miklic-ink-light) var(--miklic-ink-second-half));
+	--miklic-inverse-twilight-ink: color-mix(in oklab,
+		color-mix(in oklab, var(--miklic-ink-light), var(--miklic-ink-midpoint) var(--miklic-ink-first-half)),
+		var(--miklic-ink-dark) var(--miklic-ink-second-half));
+	--miklic-sky-ink: color-mix(in oklab, color-mix(in oklab, var(--miklic-ink-base), var(--miklic-text-tint) 16%), var(--miklic-twilight-ink) var(--miklic-twilight));
+	--miklic-sky-muted: color-mix(in oklab, color-mix(in oklab, var(--miklic-muted-base), var(--miklic-text-tint) 10%), var(--miklic-twilight-ink) var(--miklic-twilight));
+	--miklic-sky-secondary: color-mix(in oklab, color-mix(in oklab, var(--miklic-secondary-base), var(--miklic-text-tint) 10%), var(--miklic-twilight-ink) var(--miklic-twilight));
+
+	/* Tint pale blue-white lettering with the overnight horizon. */
+	--miklic-overnight-ink: color-mix(in srgb, var(--miklic-sky-bottom), #d2e6ff 80%);
+	--miklic-ink: color-mix(in oklab, var(--miklic-sky-ink), var(--miklic-overnight-ink) var(--sky-overnight));
+	--miklic-muted: color-mix(in oklab, var(--miklic-sky-muted), var(--miklic-overnight-ink) var(--sky-overnight));
+	/* Keep the current link distinct when the rest of the header dims overnight. */
+	--current-page-color: color-mix(in oklab, black, white var(--sky-night-mix));
 	--miklic-inverse-ink: color-mix(in oklab, var(--miklic-ground), var(--miklic-text-tint) 12%);
 	--wp--preset--color--base: var(--miklic-ground);
 	--wp--preset--color--contrast: var(--miklic-ink);
 	/* Ipsum's accent roles inherit the live palette in its blocks and patterns. */
-	--wp--preset--color--accent-1: color-mix(in oklab, var(--miklic-ink), var(--miklic-accent-tint) 16%);
-	--wp--preset--color--accent-3: color-mix(in oklab, var(--miklic-ink), var(--miklic-text-tint) 14%);
+	--wp--preset--color--accent-1: color-mix(in oklab, var(--miklic-ink), var(--miklic-accent-tint) calc(16% - var(--sky-overnight) * 0.16));
+	--wp--preset--color--accent-3: color-mix(in oklab, var(--miklic-ink), var(--miklic-text-tint) calc(14% - var(--sky-overnight) * 0.14));
 	/* Fade the surface tint at the twilight contrast crossover. */
-	--wp--preset--color--accent-5: color-mix(in oklab, var(--miklic-muted) calc(7% - var(--miklic-twilight) * 0.07), transparent);
+	--wp--preset--color--accent-5: color-mix(in oklab, var(--miklic-muted) calc(7% - max(var(--miklic-twilight), var(--sky-overnight)) * 0.07), transparent);
 	--wp--preset--color--accent-6: color-mix(in oklab, var(--miklic-muted) 30%, transparent);
 	--wp--preset--color--primary: var(--miklic-ink);
 	--wp--preset--color--secondary: var(--miklic-muted);
@@ -108,7 +159,7 @@ body.miklic,
 	--wp--preset--color--quaternary: light-dark(#15223716, #e6f0ff24);
 	--wp--preset--color--theme-1: var(--miklic-ground);
 	--wp--preset--color--theme-2: var(--miklic-ink);
-	--wp--preset--color--theme-3: color-mix(in oklab, color-mix(in oklab, light-dark(#133052, #e9f2ff), var(--miklic-text-tint) 10%), var(--miklic-twilight-ink) var(--miklic-twilight));
+	--wp--preset--color--theme-3: color-mix(in oklab, var(--miklic-sky-secondary), var(--miklic-overnight-ink) var(--sky-overnight));
 	--wp--preset--color--theme-4: light-dark(#15223761, #cdddf675);
 	--wp--preset--color--theme-5: var(--wp--preset--color--quaternary);
 	--wp--preset--color--theme-6: var(--miklic-ink);
@@ -121,13 +172,47 @@ body.miklic,
 	color: var(--miklic-ink);
 }
 
+:root[data-miklic-dawn] > body.miklic:not(.miklic-work) {
+	/* Keep the peach above the ridge and soften the orange at its peak. */
+	--miklic-dawn-peach: color-mix(in oklab, #ffb76e, #ae512f var(--sky-night-mix));
+	--miklic-dawn-orange: color-mix(in oklab, #f5844a, #a73f1d var(--sky-night-mix));
+	--miklic-lower-sky: color-mix(in oklab, var(--miklic-sky-center), var(--miklic-sky-bottom) 70%);
+	--miklic-sky-gradient: linear-gradient(180deg in oklab,
+		var(--miklic-sky-top), var(--miklic-sky-center) 59%,
+		color-mix(in oklab, var(--miklic-lower-sky), var(--miklic-dawn-peach) min(74%, var(--sky-dawn) * 0.85)) 87.7%,
+		color-mix(in oklab, var(--miklic-sky-bottom), var(--miklic-dawn-orange) min(70%, var(--sky-dawn)))
+	);
+}
+
+/* Mobile Safari stretches fixed backgrounds over the whole document. Keep the
+   horizon in view for the replay and the dawn preview on long pages. */
+@media (pointer: coarse) and (width > 220px) and (forced-colors: none) {
+	:root:is([data-miklic-sunrise], [data-miklic-dawn]) > body.miklic:not(.miklic-work)::before {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background-image: var(--miklic-sky-gradient);
+	}
+}
+
 body.miklic-work {
-	--miklic-page-top: light-dark(white, black);
-	--miklic-work-media-edge: light-dark(rgb(0 0 0 / 12%), #404040);
+	--miklic-reflected-light: #d1d1d1;
+	--miklic-cast-shadow: #494949;
+	--miklic-selection-fill: color-mix(in oklab, #acacac, #dadada var(--sky-daylight));
+	--miklic-selection-ink: #202020;
+	--miklic-ink-dark: #000;
+	--miklic-ink-midpoint: #626262;
+	--miklic-ink-light: #efefef;
+	--miklic-page-top: color-mix(in oklab, #fafbfc, black var(--sky-night-mix));
+	--miklic-work-media-edge: color-mix(in oklab, rgb(0 0 0 / 12%), #404040 var(--sky-night-mix));
+	--miklic-work-media-shadow: 0 1px 4px rgb(0 0 0 / 6%);
 	--miklic-day-ground: #f7f7f7;
-	--miklic-night-ground: #191919;
-	--miklic-ink: light-dark(#171717, #f5f5f5);
-	--miklic-muted: light-dark(#444, #ccc);
+	--miklic-night-ground: color-mix(in srgb, #191919, black var(--sky-overnight));
+	--miklic-sky-ink: color-mix(in oklab, #171717, #efefef var(--sky-night-mix));
+	--miklic-sky-muted: color-mix(in oklab, #444, #ccc var(--sky-night-mix));
+	--miklic-overnight-ink: #9f9f9f;
 	--miklic-text-tint: var(--miklic-muted);
 	--miklic-accent-tint: var(--miklic-muted);
 	--miklic-inverse-ink: var(--miklic-ground);
@@ -138,20 +223,10 @@ body.miklic-work {
 	background-image: none;
 }
 
-/* Add one more page gutter on each side of the theme's wide layout. */
-body.miklic {
-	--miklic-page-gutter: var(--wp--preset--spacing--40);
-	--miklic-wide-size: min(
-		calc(var(--wp--style--global--wide-size) - 2 * var(--miklic-page-gutter)),
-		calc(100vw - 4 * var(--miklic-page-gutter))
-	);
-
-	& > .wp-site-blocks {
-		--wp--style--global--wide-size: var(--miklic-wide-size);
-	}
-
-	& > .wp-site-blocks > :is(header, footer) {
-		padding-inline: var(--miklic-page-gutter);
+@media (forced-colors: none) {
+	:is(body.miklic, :root[data-miklic-sky] > body.editor-styles-wrapper)::selection {
+		background-color: var(--miklic-selection-fill);
+		color: var(--miklic-selection-ink);
 	}
 }
 
@@ -233,7 +308,7 @@ body.miklic-work main .skills-demand-slot > .skills-demand {
 	.skills-demand-slot:has(> .skills-demand),
 	.miklic-comparison-slot > .miklic-comparison-stage
 ) {
-	box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+	box-shadow: var(--miklic-work-media-shadow);
 }
 
 :is(.tumblr-portfolio, .matticspace-portfolio) :is(.wp-block-image img:not(.miklic-comparison-stage img), .wp-block-video video),
@@ -253,9 +328,10 @@ body.miklic-work main .skills-demand-slot > .skills-demand {
 
 body.miklic #wpadminbar {
 	/* Tint the toolbar from the surface behind it. */
-	--miklic-adminbar-bg: light-dark(
+	--miklic-adminbar-bg: color-mix(
+		in oklab,
 		color-mix(in srgb, var(--miklic-page-top) 70%, var(--miklic-day-ground)),
-		color-mix(in srgb, var(--miklic-page-top) 55%, black)
+		color-mix(in srgb, var(--miklic-page-top) 55%, black) var(--sky-night-mix)
 	);
 	--miklic-adminbar-ink: var(--miklic-ink);
 	--miklic-adminbar-menu: color-mix(in oklab, var(--miklic-adminbar-bg), var(--miklic-adminbar-ink) 5%);
@@ -308,11 +384,7 @@ body.miklic #wpadminbar {
 }
 
 :is(body.miklic, :root[data-miklic-sky] > body.editor-styles-wrapper) .wp-block-comments .wp-block-comment-content:not(.has-background) {
-	background-color: var(--wp--preset--color--accent-5);
-}
-
-body.miklic .wp-lightbox-overlay {
-	color-scheme: dark;
+	background-color: var(--miklic-comment-tint);
 }
 
 body.single-post .wp-lightbox-overlay {
@@ -517,7 +589,7 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 	left: 50%;
 	translate: -50% -50%;
 	/* Three phone screenshots, with room for the shared caption. */
-	inline-size: min(calc(100vw - 2 * var(--side-space)), calc((100dvh - 2 * var(--end-space) - 3rem) * 4680 / 3376 + 2 * var(--tumblr-media-gap)));
+	inline-size: min(calc(100vw - 2 * var(--side-space)), calc((100dvh - 2 * var(--end-space) - var(--caption-space, 3rem)) * 4680 / 3376 + 2 * var(--tumblr-media-gap)));
 	margin: 0;
 }
 
@@ -565,18 +637,6 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 		/* Match the 24px gap above the buttons. Clip their extra 10px bottom margin. */
 		block-size: 678.75px;
 		margin-block-end: -10px;
-	}
-}
-
-@media (width < 420px) {
-	.tumblr-interactive-row {
-		/* Fit the prototype's 360px mobile layout when the viewport has room. */
-		--tumblr-video-upload-width: min(362px, calc(100vw - 16px));
-	}
-
-	.tumblr-interactive-row > :is(.tumblr-video-upload, .tumblr-interactive-caption) {
-		inline-size: max(100%, var(--tumblr-video-upload-width));
-		margin-inline: min(0px, calc((100% - var(--tumblr-video-upload-width)) / 2));
 	}
 }
 
@@ -655,7 +715,7 @@ html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
 
 :is(.miklic-video-dialog, .miklic-image-dialog)[open] {
 	--side-space: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
-	--end-space: max(3rem, env(safe-area-inset-top), env(safe-area-inset-bottom));
+	--end-space: max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom));
 	position: fixed;
 	inset: 0;
 	display: grid;
@@ -676,6 +736,88 @@ html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
 
 :is(.miklic-video-dialog, .miklic-image-dialog)::backdrop {
 	background: transparent;
+}
+
+/* Safari can show the scrolled document outside a fixed overlay, under its bars.
+   Paint that area too, while leaving the scrim's opening and closing fade visible. */
+:root:has(.wp-lightbox-overlay[aria-modal="true"], :is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
+	background-color: #000;
+
+	&::after {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: 99999;
+		box-shadow: 0 0 0 100vmax #000;
+		pointer-events: none;
+	}
+}
+
+/* Fit both of Core's image layers to the same available area and keep its zoom
+   animation anchored to the size and position of the inline thumbnail. */
+body.miklic .wp-lightbox-overlay {
+	color-scheme: dark;
+	height: 100dvh;
+	--miklic-caption-space: 0px;
+	--miklic-fit: var(--miklic-lightbox-fit, 1);
+	--miklic-initial-scale: calc(var(--wp--lightbox-scale) / var(--miklic-fit));
+	--miklic-initial-top: calc(var(--wp--lightbox-initial-top-position) + var(--miklic-caption-space) / 2);
+	box-sizing: border-box;
+	padding: max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom))
+		max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+
+	& .scrim {
+		inset: 0;
+	}
+
+	&:has(.wp-lightbox-caption-scroll:not([hidden])) {
+		--miklic-caption-space: 2rem;
+		padding-bottom: calc(max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)) + var(--miklic-caption-space));
+	}
+
+	& .lightbox-image-container {
+		--wp--lightbox-scale: var(--miklic-initial-scale);
+		--wp--lightbox-initial-top-position: var(--miklic-initial-top);
+		width: calc(var(--wp--lightbox-container-width) * var(--miklic-fit));
+		height: calc(var(--wp--lightbox-container-height) * var(--miklic-fit));
+		top: calc(50% - var(--miklic-caption-space) / 2);
+	}
+
+	& .wp-block-image img {
+		width: calc(var(--wp--lightbox-image-width) * var(--miklic-fit));
+		height: calc(var(--wp--lightbox-image-height) * var(--miklic-fit));
+		min-width: 0;
+		min-height: 0;
+	}
+
+	& .wp-lightbox-caption-spacer {
+		height: calc((100dvh - var(--miklic-caption-space) + var(--wp--lightbox-container-height) * var(--miklic-fit)) / 2);
+	}
+
+	& .wp-lightbox-caption-panel {
+		padding-block: 4px;
+		padding-inline: max(16px, calc((100% - var(--wp--lightbox-container-width) * var(--miklic-fit)) / 2));
+	}
+
+	& button svg {
+		filter: drop-shadow(0 1px 2px #000);
+	}
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+	.miklic-triptych-dialog {
+		--caption-space: 1.5rem;
+	}
+
+	.miklic-triptych-dialog .wp-block-gallery > figcaption {
+		line-height: 1.25rem;
+		padding-block: 0.25rem 0;
+	}
+
+	.wp-lightbox-overlay .wp-lightbox-navigation-button {
+		bottom: 50%;
+		transform: translateY(50%);
+	}
 }
 
 :is(.miklic-video-scrim, .miklic-image-scrim) {
@@ -739,6 +881,11 @@ html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
 	outline: none;
 }
 
+:root[data-miklic-lightbox-pointer] :is(.miklic-video-close, .miklic-image-close, .wp-lightbox-close-button):focus {
+	outline: none;
+	box-shadow: none;
+}
+
 :root:not([data-miklic-lightbox-pointer]) :is(.miklic-comparison-expand, .skills-demand-expand):focus-visible,
 :root:not([data-miklic-lightbox-pointer]) .miklic-video-expand:focus-visible svg {
 	outline: 3px auto -webkit-focus-ring-color;
@@ -754,7 +901,16 @@ html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
 body.miklic :where(.has-accent-3-background-color, .has-contrast-background-color, .wp-block-cover.has-base-color) {
 	--miklic-link-focus-fill: var(--miklic-ground);
 	--miklic-link-focus-text: var(--miklic-ink);
-	--miklic-link-twilight-tint: light-dark(black, white);
+	--miklic-link-twilight-tint: var(--miklic-twilight-ink);
+}
+
+:is(body.miklic, body.editor-styles-wrapper) header .has-accent-3-background-color {
+	--current-page-color: color-mix(in oklab, white, black var(--sky-night-mix));
+}
+
+/* Work's overnight ground is pure black. Reserve it for the current item. */
+body.miklic-work header .has-accent-3-background-color .wp-block-navigation a:not([aria-current="page"], :focus-visible) {
+	color: color-mix(in srgb, var(--miklic-ground), var(--miklic-ink) 14%);
 }
 
 body.miklic :where(.wp-block-site-title, .wp-block-post-title) a[href] {
@@ -778,7 +934,7 @@ body.miklic :is(.wp-site-blocks a[href], a[data-miklic-link-contour]):not(:where
 
 	/* Shade away from the ink when the sky and text are closest in brightness. */
 	:where(:root[data-miklic-sky-twilight]) &:hover:not(:focus-visible) {
-		--miklic-link-highlight: color-mix(in srgb, var(--miklic-link-twilight-tint, light-dark(white, black)) 22%, transparent);
+		--miklic-link-highlight: color-mix(in srgb, var(--miklic-link-twilight-tint, var(--miklic-inverse-twilight-ink)) 22%, transparent);
 	}
 
 	&:not([data-miklic-link-contour]) {
@@ -955,13 +1111,30 @@ body.miklic:not(.editor-styles-wrapper) {
 	}
 }
 
-:root.miklic-sky-ready {
-	transition: --sky-upper 1.5s ease, --sky-middle 1.5s ease, --sky-horizon 1.5s ease, --sky-daylight 1.5s ease;
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+	:root.miklic-sky-ready {
+		/* Cross the low-contrast midpoint briefly, even when the preview clock is paused. */
+		--sky-ink-transition: --sky-night-mix 320ms ease-in-out;
+		transition: var(--sky-ink-transition), --sky-upper 1.5s ease, --sky-middle 1.5s ease, --sky-horizon 1.5s ease, --sky-daylight 1.5s ease, --sky-overnight 1.5s ease, --sky-light-x 1.5s ease;
+	}
+
+	:root.miklic-sky-ready[data-miklic-sunrise],
+	:root.miklic-sky-ready:has(.sky-time-dialog[open]) {
+		/* Follow each sky frame immediately while the text finishes its fade. */
+		transition: var(--sky-ink-transition);
+	}
 }
 
-/* Keep sky colors in step with the panel's clock and slider. */
-:root.miklic-sky-ready:has(.sky-time-dialog[open]) {
-	transition: none;
+@media (prefers-contrast: more) {
+	/* Keep the brighter night palette for readers who request additional contrast. */
+	body.miklic,
+	:root[data-miklic-sky] > body.editor-styles-wrapper {
+		--sky-overnight: 0%;
+	}
+
+	:root.miklic-sky-ready {
+		--sky-ink-transition: --sky-night-mix 0s;
+	}
 }
 
 :root:has(.sky-time-dialog[open]) body.miklic.search .wp-block-post-template.is-style-hover-together
@@ -990,7 +1163,8 @@ body.miklic-balanced-intro .wp-block-post-content > p.alignwide.has-text-align-c
 	}
 }
 
-body.miklic {
+body.miklic,
+:root[data-miklic-sky] > body.editor-styles-wrapper {
 	--miklic-control-min-size: 2.5rem;
 	--miklic-control-padding: 0.25rem 1rem;
 	--sky-time-inset: 8px;
@@ -998,7 +1172,33 @@ body.miklic {
 	--sky-time-bottom: max(var(--sky-time-inset), env(safe-area-inset-bottom));
 	--miklic-control-surface: color-mix(in oklab, var(--miklic-ground), var(--miklic-accent-tint) 5%);
 	--miklic-control-line: color-mix(in oklab, var(--miklic-ink) 24%, transparent);
-	--miklic-control-shadow: 0 0.125rem 0.5rem #00000012, 0 0.75rem 2rem #00000016;
+	--miklic-edge-light: color-mix(in srgb, var(--miklic-reflected-light) 76%, transparent);
+	--miklic-edge-shade: color-mix(in srgb, var(--miklic-cast-shadow) 54%, transparent);
+	--miklic-light-angle: calc(180deg - 64deg * var(--sky-light-x));
+	--miklic-sky-bevel: linear-gradient(
+		var(--miklic-light-angle),
+		var(--miklic-edge-light), transparent 61%, var(--miklic-edge-shade)
+	);
+	--miklic-shadow-length: max(var(--sky-light-x), calc(-1 * var(--sky-light-x)));
+	/* Ease the relief of recessed surfaces as the light approaches either horizon. */
+	--miklic-inset-strength: calc(1 - 0.38 * pow(var(--miklic-shadow-length), 6));
+	--miklic-well-shade: color-mix(in srgb, var(--miklic-cast-shadow) 28%, black);
+	--miklic-field-wash: color-mix(in srgb, var(--miklic-well-shade) calc((7% + var(--sky-night-mix) * 0.29) * var(--miklic-inset-strength)), transparent);
+	--miklic-field-fill: linear-gradient(var(--miklic-field-wash), var(--miklic-field-wash));
+	--miklic-inset-edge-shade: color-mix(in oklab, var(--miklic-well-shade) 80%, var(--miklic-ink));
+	--miklic-control-shadow: calc(0.28rem * var(--sky-light-x)) calc(0.125rem + 0.25rem * var(--miklic-shadow-length)) 0.8rem color-mix(in srgb, var(--miklic-cast-shadow) 24%, transparent);
+}
+
+.sky-time-track::before,
+body.miklic .wp-site-blocks :is(textarea, select, input) {
+	--miklic-inset-shade-opacity: calc(var(--miklic-inset-shade, 100%) * var(--miklic-inset-strength));
+	--miklic-inset-bevel: linear-gradient(
+		var(--miklic-light-angle),
+		oklab(from var(--miklic-inset-edge-shade) l a b / var(--miklic-inset-shade-opacity)),
+		var(--miklic-control-line) 52%,
+		color-mix(in srgb, var(--miklic-reflected-light) calc(58% * var(--miklic-inset-strength)), transparent)
+	);
+	--miklic-inset-shadow: inset calc(1.5px * var(--sky-light-x)) 2px 4px -1px color-mix(in srgb, var(--miklic-well-shade) calc(0.46 * var(--miklic-inset-shade-opacity)), transparent);
 }
 
 .sky-time-dialog {
@@ -1021,41 +1221,6 @@ body.miklic {
 	max-block-size: calc(100% - var(--sky-time-bottom) - var(--sky-time-inset));
 }
 
-body.miklic .wp-site-blocks > header {
-	--header-control-height: 2.75rem;
-	--header-control-padding: 0.625rem;
-	--header-control-radius: 0.5rem;
-	--header-navigation-gap: 0.75rem;
-}
-
-body.miklic .wp-site-blocks > header :is(
-	.header-search-trigger,
-	.wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content
-) {
-	display: flex;
-	align-items: center;
-	box-sizing: border-box;
-	min-block-size: var(--header-control-height);
-	padding-inline: var(--header-control-padding);
-	border-radius: var(--header-control-radius);
-}
-
-.header-search-trigger {
-	justify-content: center;
-	flex: none;
-	inline-size: var(--header-control-height);
-	padding-block: 0;
-	border: 0;
-	background: transparent;
-	color: var(--miklic-ink);
-	cursor: pointer;
-}
-
-.header-search-trigger > svg {
-	inline-size: 12px;
-	block-size: auto;
-}
-
 .miklic-header-search-row {
 	position: relative;
 }
@@ -1065,15 +1230,15 @@ body.miklic .wp-site-blocks > header :is(
 	flex: none;
 	align-items: center;
 	justify-content: end;
-	inline-size: var(--header-control-height);
-	block-size: var(--header-control-height);
+	inline-size: var(--header-control-height, 2.75rem);
+	block-size: var(--header-control-height, 2.75rem);
 }
 
 .header-search .header-search-form {
 	position: absolute;
 	inset-inline-end: 0;
 	z-index: 1;
-	inline-size: var(--header-control-height);
+	inline-size: var(--header-control-height, 2.75rem);
 	margin: 0;
 	visibility: hidden;
 	opacity: 0;
@@ -1109,50 +1274,9 @@ body.miklic .wp-site-blocks > header :is(
 	}
 }
 
-body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container {
-	column-gap: var(--header-navigation-gap);
-}
-
-@media (width >= 700px) {
-	body.miklic .wp-site-blocks > header .miklic-header-search-row {
-		column-gap: var(--header-navigation-gap);
-	}
-}
-
-body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:is(:hover, :focus-visible) {
-	border-radius: var(--header-control-radius);
-	background-color: var(--miklic-link-highlight);
-	box-shadow: none;
-
-	&::before {
-		content: none;
-	}
-}
-
 @media (width < 700px) {
-	/* The footer block supplies the gutter. Keep its wide row on the reading column. */
-	body.miklic:not(.miklic-about, .miklic-work) > .wp-site-blocks > footer {
-		padding-inline: 0;
-		--wp--style--global--wide-size: var(--wp--style--global--content-size);
-	}
-
-	/* Follow the centered reading column once it reaches its maximum width. */
-	body.miklic:not(.miklic-about, .miklic-work) > .wp-site-blocks > header {
-		padding-inline: max(0px, calc((100% - var(--wp--style--global--content-size)) / 2 - var(--miklic-page-gutter)));
-	}
-
 	.wp-site-blocks > header .miklic-header-search-row {
 		column-gap: 0.375rem;
-	}
-
-	/* Align the search icon with the content edge while keeping its full tap target. */
-	.miklic-header-search-row > .header-search {
-		margin-inline-end: calc(-1 * var(--header-control-padding));
-	}
-
-	/* Match the 14px of visible artwork in the navigation menu icon. */
-	.header-search-trigger > svg {
-		inline-size: 17px;
 	}
 
 	/* Switch the native navigation controls with the rest of the header. */
@@ -1239,6 +1363,14 @@ body.miklic .wp-site-blocks :is(
 	color: var(--miklic-ink);
 	box-shadow: none;
 
+	&:where(.wp-block-post-comments-form *) {
+		--miklic-field-fill: none;
+		background-color: var(--miklic-comment-tint);
+		/* Soften the daytime shadow and keep the reflection on the lower rim of wide fields. */
+		--miklic-inset-shade: calc(40% + var(--sky-night-mix) * 0.6);
+		--miklic-light-angle: calc(180deg - var(--miklic-field-tilt, 3.5deg) * var(--sky-light-x));
+	}
+
 	&:where(input) {
 		min-block-size: var(--miklic-control-min-size);
 		padding: var(--miklic-control-padding);
@@ -1258,6 +1390,13 @@ body.miklic .wp-site-blocks :is(
 	}
 }
 
+body.miklic .wp-block-post-comments-form textarea#comment {
+	--miklic-field-tilt: 8.5deg;
+	min-block-size: 6rem;
+	field-sizing: content;
+	resize: none;
+}
+
 body.miklic .wp-block-search .wp-block-search__input {
 	min-inline-size: 0;
 }
@@ -1273,8 +1412,8 @@ body.miklic :is(.header-search-form, .miklic-results-search) input.wp-block-sear
 }
 
 body.miklic .header-search input.wp-block-search__input {
-	block-size: var(--header-control-height);
-	padding-inline: var(--header-control-padding) 2rem;
+	block-size: var(--header-control-height, 2.75rem);
+	padding-inline: var(--header-control-padding, 0.625rem) 2rem;
 	background: var(--miklic-control-surface);
 }
 
@@ -1302,6 +1441,21 @@ body.miklic .wp-block-search .wp-block-search__button {
 	background: color-mix(in srgb, var(--miklic-control-surface) 78%, transparent);
 	-webkit-backdrop-filter: var(--miklic-control-frost);
 	backdrop-filter: var(--miklic-control-frost);
+}
+
+@media (forced-colors: none) {
+	/* Give surfaced buttons a rim even when their block style has no border. */
+	body.miklic .wp-site-blocks :where(
+		.wp-element-button, .wp-block-button__link,
+		input:is([type="button"], [type="submit"], [type="reset"]), button[type="submit"]
+	):not(:disabled, [aria-disabled="true"], .is-style-outline, .is-style-outline *, .has-border-color) {
+		border: 1px solid var(--miklic-control-line);
+		box-shadow: var(--miklic-control-shadow);
+	}
+
+	body.miklic .wp-site-blocks input[type="file"]::file-selector-button {
+		border: 1px solid var(--miklic-control-line);
+	}
 }
 
 /* Browsers that don't recognize these preferences still get the default glass. */
@@ -1336,6 +1490,41 @@ body.miklic .wp-block-search .wp-block-search__button {
 	border: 1px solid var(--miklic-control-line);
 	border-radius: 999px;
 	background: var(--sky-time-spectrum);
+	--miklic-control-artwork: var(--sky-time-spectrum);
+}
+
+@supports (background-clip: border-area) {
+	@media (forced-colors: none) {
+		.sky-time-track::before {
+			--miklic-sky-bevel: var(--miklic-inset-bevel);
+			box-shadow: var(--miklic-inset-shadow);
+		}
+
+		/* Clip the light to the rounded rim so translucent faces still show the page through them. */
+		.sky-time-dialog,
+		.sky-time-track::before,
+		body.miklic:not(.miklic-work) :where(.wp-block-image, .wp-block-post-featured-image) img:not(
+			.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]
+		),
+		body.miklic .wp-site-blocks input[type="file"]:not(:disabled)::file-selector-button,
+		body.miklic .wp-site-blocks :is(button, input, textarea, select, .wp-element-button, .wp-block-button__link):not(
+			:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, .has-border-color,
+			[class*="-gradient-background"], [style*="gradient("], [style*="url("],
+			input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="image"], [type="hidden"])
+		) {
+			border-color: transparent;
+			background-image: var(--miklic-sky-bevel), var(--miklic-control-artwork, none);
+			background-origin: border-box;
+			background-clip: border-area, border-box;
+
+			/* Recess the editable surface while retaining its own background color. */
+			&:is(textarea, select, input:not([type="button"], [type="submit"], [type="reset"])) {
+				--miklic-sky-bevel: var(--miklic-inset-bevel);
+				--miklic-control-artwork: var(--miklic-field-fill);
+				box-shadow: var(--miklic-inset-shadow);
+			}
+		}
+	}
 }
 
 .sky-time-track input[type="range"] {
@@ -1380,18 +1569,6 @@ body.miklic .wp-block-search .wp-block-search__button {
 	white-space: nowrap;
 }
 
-@media (hover: hover) and (forced-colors: none) {
-	.header-search-trigger:hover,
-	body.miklic .wp-site-blocks > header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:hover:not(:focus-visible) {
-		background-color: var(--wp--preset--color--accent-5);
-	}
-}
-
-.header-search-trigger:focus-visible {
-	outline: 2px solid var(--miklic-ink);
-	outline-offset: 2px;
-}
-
 .sky-time-track input:focus {
 	outline: none;
 }
@@ -1406,14 +1583,9 @@ body.miklic .wp-block-search .wp-block-search__button {
 	outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	:root.miklic-sky-ready { transition: none; }
-}
-
 @media (forced-colors: active) {
 	:root[data-miklic-sky] > body { background-image: none; }
 	.sky-time-dialog { border-color: CanvasText; }
-	.header-search-trigger:focus-visible { outline-color: Highlight; }
 	body.miklic .wp-block-search .wp-block-search__button { border-color: CanvasText; }
 	body.miklic .wp-block-search .wp-block-search__button:focus-visible { outline-color: Highlight; }
 	.sky-time-track::before { background: Canvas; }

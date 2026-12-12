@@ -2,10 +2,263 @@
 Theme Name: Miklic
 Description: The block theme customizations for miklic.blog.
 Template: ipsum
-Version: 1.0.0
+Version: 1.0.14
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 Requires at least: 7.2
 Requires PHP: 8.0
 Text Domain: miklic
 */
+
+body.miklic {
+	--miklic-page-gutter: var(--wp--preset--spacing--40);
+	--miklic-wide-size: min(
+		calc(var(--wp--style--global--wide-size) - 2 * var(--miklic-page-gutter)),
+		calc(100vw - 4 * var(--miklic-page-gutter))
+	);
+
+	& > .wp-site-blocks {
+		--wp--style--global--wide-size: var(--miklic-wide-size);
+	}
+}
+
+@media (width <= 781px) {
+	/* Work's post-content block already supplies the site's mobile gutters. */
+	body.miklic-work > .wp-site-blocks {
+		--wp--style--global--wide-size: inherit;
+	}
+}
+
+@media (orientation: landscape) and (pointer: coarse) {
+	body.miklic > .wp-site-blocks {
+		padding-left: env(safe-area-inset-left);
+		padding-right: env(safe-area-inset-right);
+	}
+}
+
+.wp-block-post-featured-image > figcaption {
+	margin-block-start: 0.5em;
+	margin-block-end: 0;
+
+	& a {
+		display: inline;
+		height: auto;
+	}
+}
+
+@media (min-width: 782px) {
+	.single-post .wp-block-group:has(> .wp-block-post-featured-image > figcaption)
+		+ .wp-block-group:has(> .wp-block-post-title) {
+		margin-block-start: 60px;
+	}
+}
+
+/* Comments use plain HTML for both inline code and fenced snippets. */
+.wp-block-comment-content {
+	& :is(code:not(pre code), pre) {
+		background-color: color-mix(in srgb, currentColor 13%, transparent);
+		border-radius: 0.3em;
+		font-family: ui-monospace, Menlo, Consolas, monospace;
+		font-size: 0.875em;
+	}
+
+	& code:not(pre code) {
+		padding: 0.1em 0.35em;
+		overflow-wrap: anywhere;
+	}
+
+	& pre code {
+		font: inherit;
+	}
+
+	/* WordPress strips pre from guest comments and inserts line breaks. */
+	& pre,
+	& p > code:only-child:has(br) {
+		display: block;
+		margin-block-end: 0;
+		padding: 0.75em 1em;
+		overflow-x: auto;
+		white-space: pre;
+	}
+
+	& p > code:only-child br {
+		/* wpautop leaves the original newline after each br. */
+		display: none;
+	}
+}
+
+.comment-form .comment-subscription-form + .comment-subscription-form {
+	margin-block-start: var(--wp--preset--spacing--20);
+}
+
+/* The header can sit directly in a template or inside a Stack. */
+header.wp-block-template-part {
+	--header-control-height: 2.75rem;
+	--header-control-padding: 0.625rem;
+	--header-control-radius: 0.5rem;
+	--header-navigation-gap: 0.75rem;
+}
+
+.wp-site-blocks header.wp-block-template-part :is(
+	.header-search-trigger,
+	.wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *)
+) {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: var(--header-control-height);
+	padding-inline: var(--header-control-padding);
+	border-radius: var(--header-control-radius);
+}
+
+header.wp-block-template-part .header-search-trigger {
+	justify-content: center;
+	flex: none;
+	inline-size: var(--header-control-height);
+	padding-block: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+header.wp-block-template-part .header-search-trigger > svg {
+	inline-size: 16px;
+	block-size: auto;
+}
+
+.wp-site-blocks header.wp-block-template-part .wp-block-navigation .wp-block-navigation__container:not(.is-menu-open *) {
+	column-gap: var(--header-navigation-gap);
+}
+
+@media (width > 782px) {
+	header.wp-block-template-part .miklic-header-search-row {
+		column-gap: var(--header-navigation-gap);
+	}
+}
+
+.wp-site-blocks header.wp-block-template-part .wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *):is(:hover, :focus-visible) {
+	border-radius: var(--header-control-radius);
+	box-shadow: none;
+
+	&::before {
+		content: none;
+	}
+}
+
+@media (hover: hover) and (forced-colors: none) {
+	.wp-site-blocks header.wp-block-template-part :is(
+		.header-search-trigger,
+		.wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *)
+	):hover:not(:focus-visible) {
+		background-color: var(--wp--preset--color--accent-5);
+	}
+}
+
+.wp-site-blocks header.wp-block-template-part .wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *):focus-visible {
+	background-color: var(--miklic-link-highlight, var(--wp--preset--color--contrast));
+	color: var(--miklic-link-focus-text, var(--wp--preset--color--base));
+}
+
+header.wp-block-template-part .header-search-trigger:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+@media (width <= 782px) {
+	header.wp-block-template-part .wp-block-navigation__responsive-container-open {
+		min-inline-size: var(--header-control-height);
+		min-block-size: var(--header-control-height);
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* A 17px search SVG has the same 14px of visible artwork as the menu icon. */
+	header.wp-block-template-part .header-search-trigger > svg {
+		inline-size: 17px;
+	}
+
+	header.wp-block-template-part .miklic-header-search-row > .header-search {
+		margin-inline-end: calc(-1 * var(--header-control-padding));
+	}
+}
+
+@media (forced-colors: active) {
+	header.wp-block-template-part .header-search-trigger:focus-visible {
+		outline-color: Highlight;
+	}
+
+	.wp-site-blocks header.wp-block-template-part .wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *):focus-visible {
+		background-color: Highlight;
+		color: HighlightText;
+	}
+}
+
+/* Use the long edge as the page width, with the body as its scroll container. */
+@media screen and (width < 220px) and (height > 220px) {
+	:root:has(> body > .miklic-tiny-message) {
+		position: fixed;
+		top: 100%;
+		left: 0;
+		width: 100dvh;
+		height: 100dvw;
+		margin: 0 !important; /* The toolbar's space belongs on the rotated page. */
+		overflow: hidden;
+		background-color: Canvas; /* Keep the body's sky gradient on the rotated body. */
+		transform: rotate(-90deg);
+		transform-origin: top left;
+
+		& > body {
+			--miklic-wide-size: min(calc(var(--wp--style--global--wide-size) - 2 * var(--miklic-page-gutter)), calc(100dvh - 4 * var(--miklic-page-gutter)));
+			box-sizing: border-box;
+			inline-size: 100%; /* The admin bar can make the body a shrink-to-fit fixed box. */
+			height: 100%;
+			min-height: 0;
+			overflow: auto;
+		}
+
+		& > body > .wp-site-blocks {
+			box-sizing: border-box;
+			min-height: 100%;
+		}
+
+		& > .admin-bar > .wp-site-blocks {
+			padding-block-start: var(--wp-admin--admin-bar--height);
+		}
+
+		&:is(.has-modal-open, :has(dialog:modal)) > body {
+			overflow: hidden;
+		}
+	}
+}
+
+@media screen and (width <= 220px) and (height <= 220px) {
+	:root:has(> body > .miklic-tiny-message) {
+		margin: 0 !important;
+
+		& > body {
+			display: grid;
+			min-height: 100dvh;
+			align-content: safe center;
+		}
+
+		& > body > :not(.miklic-tiny-message) {
+			display: none !important;
+		}
+
+		& .miklic-tiny-message {
+			display: block;
+			justify-self: center;
+			box-sizing: border-box;
+			inline-size: 7ch;
+			max-inline-size: 100%;
+			margin: 0;
+			padding: 0.28em;
+			font-size: clamp(9px, 16vmin, 14px);
+			line-height: 1.2;
+			text-align: left;
+			text-wrap: pretty;
+			overflow-wrap: anywhere;
+		}
+	}
+}

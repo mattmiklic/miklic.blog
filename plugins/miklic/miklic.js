@@ -3,6 +3,23 @@
 	const isFrontEnd = document.body?.classList.contains("miklic");
 	if (!isFrontEnd && window.frameElement?.name !== "editor-canvas") return;
 
+	if (isFrontEnd && !CSS.supports("field-sizing", "content")) {
+		const comment = document.querySelector("#commentform textarea#comment");
+		if (comment) {
+			function fitComment() {
+				comment.style.blockSize = "0px";
+				const borderSize = comment.offsetHeight - comment.clientHeight;
+				comment.style.blockSize = `${comment.scrollHeight + borderSize}px`;
+			}
+
+			fitComment();
+			comment.addEventListener("input", fitComment);
+			window.addEventListener("resize", fitComment);
+			window.addEventListener("pageshow", fitComment);
+			document.fonts?.ready.then(fitComment);
+		}
+	}
+
 	const minuteMs = 60_000;
 	const minutesPerDay = 24 * 60;
 	const cycleStepMs = minuteMs / minutesPerDay;
@@ -31,9 +48,14 @@
 		}
 	}
 
+	function linkedSkyTime() {
+		return new URLSearchParams(window.location.search).get("sky-time");
+	}
+
 	function readPreview() {
-		const linkedTime = parseTime(new URLSearchParams(window.location.search).get("sky-time"));
-		return linkedTime ?? readStoredTime();
+		const linkedTime = linkedSkyTime();
+		if (linkedTime === "sunrise") return null;
+		return parseTime(linkedTime) ?? readStoredTime();
 	}
 
 	function storeTime(value) {
@@ -45,7 +67,7 @@
 		}
 	}
 
-	// Local hour, zenith, mid-sky, and horizon from the clear-sky study.
+	// Local hour, zenith, mid-sky, and horizon from the Blue Ridge sky study.
 	const sky = [
 		[0, "#080e1e", "#111c33", "#263450"],
 		[3.5, "#0b1329", "#172744", "#334160"],
@@ -106,13 +128,16 @@
 	let timer;
 	let picker;
 	let cycle = null;
+	let sunriseStart = null;
+	const sunriseDuration = 12_500;
+	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 	function selectedTime(now) {
 		return preview ?? [now.getHours(), now.getMinutes()];
 	}
 
-	function easeBetween(hour, start, end) {
-		const progress = Math.min(1, Math.max(0, (hour - start) / (end - start)));
+	function easeBetween(value, start, end) {
+		const progress = Math.min(1, Math.max(0, (value - start) / (end - start)));
 		return progress * progress * (3 - 2 * progress);
 	}
 
@@ -122,12 +147,51 @@
 		return easeBetween(hour, 5.75, 7.25) * (1 - easeBetween(hour, duskMidpoint - 0.75, duskMidpoint + 0.75));
 	}
 
+	function overnightAt(hour) {
+		// Ease into the dimmest text by midnight and lift it as the dawn sky brightens.
+		return 1 - easeBetween(hour, 3.5, 5.5) + easeBetween(hour, 21.75, 24);
+	}
+
 	function paletteAt(hour) {
 		const nextIndex = sky.findIndex(([stop]) => stop > hour);
 		const from = sky[nextIndex - 1];
 		const to = sky[nextIndex];
 		const percent = 100 * (hour - from[0]) / (to[0] - from[0]);
 		return from.slice(1).map((color, index) => `color-mix(in oklab, ${color}, ${to[index + 1]} ${percent}%)`);
+	}
+
+	function skyAt(hour, previewDawn = false) {
+		const daylight = daylightAt(hour);
+		return {
+			colors: paletteAt(hour),
+			daylight,
+			// Preview the warmer horizon only during dawn, independently of shadow movement.
+			glow: previewDawn && hour < 12 ? Math.min(1, daylight * 2, (1 - daylight) * 2.5) : 0,
+			overnight: overnightAt(hour),
+			// Side light peaks on the left at dawn and the right at dusk.
+			lightX: Math.sin(2 * Math.PI * hour / 24),
+		};
+	}
+
+	function sunriseAt(elapsed, current) {
+		// Start with the blue lettering at 3:30. Give the last two hours through 7:30 more time.
+		const hour = 3.5 + 2 * easeBetween(elapsed, 1500, 4500) + 2 * easeBetween(elapsed, 3500, 10_000);
+		const dawn = skyAt(hour, true);
+		if (reducedMotion.matches) dawn.lightX = current.lightX;
+
+		// Blend the palettes at either end so a late-night replay doesn't race through the whole day.
+		const amount = easeBetween(elapsed, 0, 1500) * (1 - easeBetween(elapsed, 10_000, sunriseDuration));
+		if (amount === 1) return dawn;
+		const mix = (from, to) => from + (to - from) * amount;
+		const daylight = mix(current.daylight, dawn.daylight);
+		return {
+			colors: current.colors.map((color, i) => `color-mix(in oklab, ${color}, ${dawn.colors[i]} ${amount * 100}%)`),
+			daylight,
+			glow: mix(current.glow, dawn.glow),
+			// Keep the pale blue ink off the bright sky on the way into night.
+			overnight: mix(current.overnight, dawn.overnight) * (1 - easeBetween(daylight, 0, 0.4)),
+			lightX: mix(current.lightX, dawn.lightX),
+		};
 	}
 
 	function update() {
@@ -142,19 +206,34 @@
 			minute = minutes % 60;
 			delay = Math.ceil(cycleStepMs - elapsed % cycleStepMs);
 		}
-		const localHour = hour + minute / 60;
-		const daylight = daylightAt(localHour);
-		const colors = paletteAt(localHour);
+		let frame = skyAt(hour + minute / 60, Boolean(preview || cycle));
+		if (sunriseStart !== null) {
+			const elapsed = performance.now() - sunriseStart;
+			if (elapsed < sunriseDuration) {
+				frame = sunriseAt(elapsed, frame);
+				delay = cycleStepMs;
+			} else {
+				sunriseStart = null;
+			}
+		}
+		const { colors, daylight, glow, overnight, lightX } = frame;
 
+		root.toggleAttribute("data-miklic-sunrise", sunriseStart !== null);
+		root.toggleAttribute("data-miklic-dawn", glow > 0);
+		if (glow > 0) root.style.setProperty("--sky-dawn", `${glow * 100}%`);
+		else root.style.removeProperty("--sky-dawn");
 		root.dataset.miklicSky = daylight > 0.5 ? "day" : "night";
 		root.toggleAttribute("data-miklic-sky-twilight", daylight >= 0.25 && daylight <= 0.8);
 		root.style.setProperty("--sky-daylight", `${daylight * 100}%`);
+		root.style.setProperty("--sky-overnight", `${overnight * 100}%`);
+		root.style.setProperty("--sky-light-x", lightX.toFixed(4));
 		colorProperties.forEach((property, index) => {
 			root.style.setProperty(property, colors[index]);
 		});
 
-		if (clockBlock) {
-			time.dateTime = formatTime(hour, minute);
+		const clockTime = formatTime(hour, minute);
+		if (clockBlock && time.dateTime !== clockTime) {
+			time.dateTime = clockTime;
 			time.textContent = `It’s ${timeInWords(hour, minute)}`;
 			time.setAttribute("aria-label", displayTime(hour, minute));
 		}
@@ -171,6 +250,34 @@
 	});
 
 	if (isFrontEnd) {
+		const lightbox = document.querySelector(".wp-lightbox-overlay");
+		if (lightbox) {
+			// Core supplies the image aspect ratio and thumbnail zoom coordinates.
+			// Refit those dimensions inside the overlay's actual viewport and gutters.
+			function fitLightboxImage() {
+				if (!lightbox.hasAttribute("aria-modal")) return;
+				const style = getComputedStyle(lightbox);
+				const width = parseFloat(style.getPropertyValue("--wp--lightbox-container-width"));
+				const height = parseFloat(style.getPropertyValue("--wp--lightbox-container-height"));
+				if (!(width > 0 && height > 0)) return;
+
+				const availableWidth = lightbox.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+				const availableHeight = lightbox.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+				const original = document.querySelector(".wp-lightbox-container img.hide");
+				// Respect small originals, including images already enlarged in the post.
+				const sourceWidth = Math.max(Number(original?.dataset.miklicFullWidth || original?.getAttribute("width")) || original?.naturalWidth || width,
+					original?.offsetWidth || 0, width);
+				const fit = Math.min(availableWidth / width, availableHeight / height, sourceWidth / width);
+				if (fit > 0) document.body.style.setProperty("--miklic-lightbox-fit", fit);
+			}
+
+			new ResizeObserver(fitLightboxImage).observe(lightbox);
+			const observer = new MutationObserver(fitLightboxImage);
+			observer.observe(lightbox, { attributes: true, attributeFilter: ["style", "aria-modal"] });
+			const image = lightbox.querySelector(".lightbox-image-container:not(.lightbox-thumbnail-container) img");
+			if (image) observer.observe(image, { attributes: true, attributeFilter: ["src"] });
+		}
+
 		// Escape can close a pointer-opened lightbox without switching focus cues.
 		document.addEventListener("pointerdown", () => {
 			root.setAttribute("data-miklic-lightbox-pointer", "");
@@ -180,6 +287,7 @@
 		}, { capture: true });
 
 		function restorePreview() {
+			sunriseStart = null;
 			cycle = null;
 			preview = readPreview();
 			update();
@@ -190,12 +298,50 @@
 			if (event.persisted) restorePreview();
 		});
 
+		if (!document.body.classList.contains("miklic-work")) enableSunrise();
 		if ("HTMLDialogElement" in window) {
 			enableTimePicker();
 		}
 		enableHeaderSearch();
 		enableResultsSelection();
 		enableLinkContours();
+		enableViewportTurn();
+	}
+
+	function enableViewportTurn() {
+		const page = document.querySelector("body > .miklic-tiny-message ~ .wp-site-blocks");
+		if (!page) return;
+
+		const narrow = matchMedia("screen and (width < 220px)");
+		const message = matchMedia("screen and (width <= 220px) and (height <= 220px)");
+		const layoutAngle = () => message.matches ? null : narrow.matches ? -90 : 0;
+		let angle = layoutAngle();
+		let turn;
+
+		function updateTurn() {
+			const previous = angle;
+			angle = layoutAngle();
+			if (angle === previous) return;
+
+			const remaining = parseFloat(getComputedStyle(page).rotate) || 0;
+			turn?.cancel();
+			if (angle === null || previous === null || reducedMotion.matches) return;
+
+			// The theme has already turned the layout. Unwind from its last visible angle.
+			const bounds = page.getBoundingClientRect();
+			const center = narrow.matches ? innerWidth / 2 - bounds.left : innerHeight / 2 - bounds.top;
+			const origin = `50% ${center}px`;
+			turn = page.animate([
+				{ rotate: `${previous - angle + remaining}deg`, transformOrigin: origin },
+				{ rotate: "0deg", transformOrigin: origin },
+			], { duration: 320, easing: "ease-in-out" });
+		}
+
+		narrow.addEventListener("change", updateTurn);
+		message.addEventListener("change", updateTurn);
+		reducedMotion.addEventListener("change", () => {
+			if (reducedMotion.matches) turn?.cancel();
+		});
 	}
 
 	function enableLinkContours() {
@@ -269,8 +415,58 @@
 		link.dataset.miklicLinkContour = "";
 	}
 
+	function skyShortcutBlocked(target) {
+		if (target.closest?.("input, textarea, select, [contenteditable], [role=slider], [role=textbox], audio, video")) return true;
+		return [...document.querySelectorAll('dialog[open], [aria-modal="true"]')]
+			.some((element) => element.getClientRects().length && getComputedStyle(element).visibility === "visible");
+	}
+
+	function enableSunrise() {
+		function playSunrise() {
+			sunriseStart = performance.now();
+			update();
+		}
+
+		if (linkedSkyTime() === "sunrise") requestAnimationFrame(playSunrise);
+
+		const konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+		let step = 0;
+		let lastKey = 0;
+		document.addEventListener("keydown", (event) => {
+			if (event.defaultPrevented || event.isComposing || event.repeat || event.metaKey || event.ctrlKey || event.altKey) {
+				step = 0;
+				return;
+			}
+			if (sunriseStart !== null) {
+				if (event.key === "Escape" && !skyShortcutBlocked(event.target)) {
+					sunriseStart = null;
+					update();
+				}
+				return;
+			}
+			if (event.key === "Shift") return;
+			if (event.timeStamp - lastKey > 2000) step = 0;
+			const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+			if (!step && key !== konami[0]) return;
+			if (skyShortcutBlocked(event.target)) {
+				step = 0;
+				return;
+			}
+			lastKey = event.timeStamp;
+			if (key === konami[step]) step++;
+			else step = key === konami[0] ? 1 : 0;
+			// Keep the header in view when the code starts at the top of the page.
+			if (step && window.scrollY <= 0 && (key === "ArrowUp" || key === "ArrowDown")) event.preventDefault();
+			if (step !== konami.length) return;
+
+			step = 0;
+			playSunrise();
+		});
+	}
+
 	function enableTimePicker() {
 		function openPicker() {
+			sunriseStart = null;
 			picker ??= createTimePicker();
 			picker.open();
 		}
@@ -295,10 +491,7 @@
 				picker.dialog.close();
 				return;
 			}
-			if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
-			const otherDialog = [...document.querySelectorAll('dialog[open], [aria-modal="true"]')]
-				.some((element) => element.getClientRects().length && getComputedStyle(element).visibility === "visible");
-			if (otherDialog) return;
+			if (skyShortcutBlocked(event.target)) return;
 
 			event.preventDefault();
 			openPicker();
@@ -441,7 +634,6 @@
 			</div>
 		`;
 		const slider = dialog.querySelector("#sky-time-slider");
-		const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 		let pendingUrlTime = null;
 
 		function selectSliderTime() {
