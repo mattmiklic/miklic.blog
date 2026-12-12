@@ -115,7 +115,7 @@
 	}
 
 	for (const video of videos) {
-		const expandedOnly = video.matches('.tumblr-portfolio #text-sizes video, .tumblr-portfolio video[data-miklic-src$="/dashboard-palettes.mp4"]');
+		const expandedOnly = Boolean(video.closest(".miklic-play-on-expand"));
 		const previewControls = video.controls;
 		const preview = document.createElement("div");
 		preview.className = "miklic-video-preview";

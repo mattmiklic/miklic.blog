@@ -51,7 +51,6 @@
 
 :is(body.miklic, .editor-styles-wrapper) {
 	font-synthesis: none;
-	--miklic-work-media-radius: 10px;
 
 	/* Existing Ipsum templates and blocks can still reference their original presets. */
 	--wp--preset--font-family--national-park: var(--wp--preset--font-family--libre-franklin, "National Park", sans-serif);
@@ -172,7 +171,7 @@ body.miklic,
 	color: var(--miklic-ink);
 }
 
-:root[data-miklic-dawn] > body.miklic:not(.miklic-work) {
+:root[data-miklic-dawn] > body.miklic:not(.miklic-no-sky) {
 	/* Keep the peach above the ridge and soften the orange at its peak. */
 	--miklic-dawn-peach: color-mix(in oklab, #ffb76e, #ae512f var(--sky-night-mix));
 	--miklic-dawn-orange: color-mix(in oklab, #f5844a, #a73f1d var(--sky-night-mix));
@@ -187,7 +186,7 @@ body.miklic,
 /* Mobile Safari stretches fixed backgrounds over the whole document. Keep the
    horizon in view for the replay and the dawn preview on long pages. */
 @media (pointer: coarse) and (width > 220px) and (forced-colors: none) {
-	:root:is([data-miklic-sunrise], [data-miklic-dawn]) > body.miklic:not(.miklic-work)::before {
+	:root:is([data-miklic-sunrise], [data-miklic-dawn]) > body.miklic:not(.miklic-no-sky)::before {
 		content: "";
 		position: fixed;
 		inset: 0;
@@ -197,32 +196,6 @@ body.miklic,
 	}
 }
 
-body.miklic-work {
-	--miklic-reflected-light: #d1d1d1;
-	--miklic-cast-shadow: #494949;
-	--miklic-selection-fill: color-mix(in oklab, #acacac, #dadada var(--sky-daylight));
-	--miklic-selection-ink: #202020;
-	--miklic-ink-dark: #000;
-	--miklic-ink-midpoint: #626262;
-	--miklic-ink-light: #efefef;
-	--miklic-page-top: color-mix(in oklab, #fafbfc, black var(--sky-night-mix));
-	--miklic-work-media-edge: color-mix(in oklab, rgb(0 0 0 / 12%), #404040 var(--sky-night-mix));
-	--miklic-work-media-shadow: 0 1px 4px rgb(0 0 0 / 6%);
-	--miklic-day-ground: #f7f7f7;
-	--miklic-night-ground: color-mix(in srgb, #191919, black var(--sky-overnight));
-	--miklic-sky-ink: color-mix(in oklab, #171717, #efefef var(--sky-night-mix));
-	--miklic-sky-muted: color-mix(in oklab, #444, #ccc var(--sky-night-mix));
-	--miklic-overnight-ink: #9f9f9f;
-	--miklic-text-tint: var(--miklic-muted);
-	--miklic-accent-tint: var(--miklic-muted);
-	--miklic-inverse-ink: var(--miklic-ground);
-	--wp--preset--color--quaternary: light-dark(#00000016, #ffffff24);
-	--wp--preset--color--theme-3: var(--miklic-muted);
-	--wp--preset--color--theme-4: light-dark(#00000061, #ffffff75);
-	background-color: var(--miklic-page-top);
-	background-image: none;
-}
-
 @media (forced-colors: none) {
 	:is(body.miklic, :root[data-miklic-sky] > body.editor-styles-wrapper)::selection {
 		background-color: var(--miklic-selection-fill);
@@ -230,100 +203,9 @@ body.miklic-work {
 	}
 }
 
-body:is(.miklic-about, .miklic-work) > .wp-site-blocks > header > .wp-block-group {
-	/* Balance the template part's inline padding around the navigation row. */
-	padding-block-end: var(--wp--preset--spacing--50) !important;
-}
-
-.work-preview-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--wp--preset--spacing--20);
-}
-
-.wp-block-post-featured-image .work-preview-grid img {
-	display: block;
-	box-sizing: border-box;
-	width: 100%;
-	aspect-ratio: 4 / 3;
-	object-fit: cover;
-	border: 1px solid rgb(255 255 255 / 25%);
-	border-radius: var(--miklic-work-media-radius);
-}
-
-body.miklic-work main :is(
-	.work-preview-grid img,
-	.wp-block-image:not(.is-style-borderless) img:not(.miklic-comparison-stage img)
-),
-body.miklic-work .miklic-triptych-dialog .wp-block-image:not(.is-style-borderless) img {
-	border-width: 0;
-
-	&:not(:focus-visible, :has(:focus-visible)) {
-		outline: 1px solid var(--miklic-work-media-edge);
-		outline-offset: -1px;
-	}
-}
-
-body.miklic-work main .wp-block-video video {
-	box-sizing: border-box;
-	border: 1px solid var(--miklic-work-media-edge);
-	border-radius: var(--miklic-work-media-radius);
-}
-
-body.miklic-work main .miklic-video-preview > video {
-	border-width: 0;
-}
-
-/* Layer the frame above video, iframe and scaled chart content. */
-body.miklic-work main :is(
-	.miklic-video-preview:has(> video),
-	.tumblr-video-upload,
-	.skills-demand-slot:has(> .skills-demand),
-	.miklic-comparison-slot > .miklic-comparison-stage
-) {
-	position: relative;
-	border-width: 0;
-	border-radius: var(--miklic-work-media-radius);
-
-	&::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		border: 1px solid var(--miklic-work-media-edge);
-		border-radius: inherit;
-		pointer-events: none;
-	}
-}
-
-body.miklic-work main .skills-demand-slot > .skills-demand {
-	border-color: transparent;
-}
-
-:root:not([data-miklic-sky="night"]) body.miklic-work main :is(
-	.work-preview-grid img,
-	.wp-block-image img:not(.miklic-comparison-stage img),
-	.wp-block-video video,
-	.tumblr-video-upload,
-	.skills-demand-slot:has(> .skills-demand),
-	.miklic-comparison-slot > .miklic-comparison-stage
-) {
-	box-shadow: var(--miklic-work-media-shadow);
-}
-
-:is(.tumblr-portfolio, .matticspace-portfolio) :is(.wp-block-image img:not(.miklic-comparison-stage img), .wp-block-video video),
-.miklic-triptych-dialog .wp-block-image img {
-	border-radius: var(--miklic-work-media-radius);
-}
-
 .miklic-spaced-caps {
 	font-size: 0.9em;
 	letter-spacing: 0.05em;
-}
-
-/* The Reader screenshots share a phone frame on a white matte. */
-:root[data-miklic-sky="night"] body.miklic-work .work-reader-phone img {
-	mask: url("reader-phone-mask.png") center / 100% 100% no-repeat;
 }
 
 body.miklic #wpadminbar {
@@ -389,24 +271,12 @@ body.miklic #wpadminbar {
 
 body.single-post .wp-lightbox-overlay {
 	/* Core's opening transform starts at the thumbnail-to-lightbox scale. */
-	--miklic-lightbox-image-radius: clamp(5px, 5px / var(--wp--lightbox-scale, 1), var(--miklic-work-media-radius));
+	--miklic-lightbox-image-radius: clamp(5px, 5px / var(--wp--lightbox-scale, 1), 10px);
 }
 
-body.miklic-work .wp-lightbox-overlay {
-	--miklic-lightbox-image-radius: var(--miklic-work-media-radius);
-}
-
-:is(body.single-post, body.miklic-work) .wp-lightbox-overlay
+body.single-post .wp-lightbox-overlay
 	:where(.wp-block-image:not(.is-style-rounded, .is-style-circle-mask, [style*="border-radius"])) > img {
 	border-radius: var(--miklic-lightbox-image-radius);
-}
-
-body.miklic-work .miklic-video-dialog .wp-block-video {
-	border-radius: var(--miklic-work-media-radius);
-
-	& > video {
-		border-radius: inherit;
-	}
 }
 
 body.miklic .wp-lightbox-overlay .scrim,
@@ -449,199 +319,12 @@ body.miklic .wp-lightbox-overlay button {
 	pointer-events: none;
 }
 
-.tumblr-portfolio .miklic-video-preview > video,
-#profile-widgets .miklic-video-preview > video {
-	box-sizing: border-box;
-}
-
-#profile-widgets .miklic-video-preview > video {
-	aspect-ratio: 1698 / 954;
-	object-fit: contain;
-}
-
-#explore .miklic-video-preview > video {
-	aspect-ratio: 2410 / 1624;
-	object-fit: contain;
-}
-
 /* Jetpack inserts a hidden VideoPress block before its editor preview. */
 .editor-styles-wrapper .wp-block-column > .videopress-block-hide:first-child + div:has(> .wp-block-video) {
 	margin-block-start: 0;
 }
 
-:is(body.miklic-work main, .tumblr-portfolio, .matticspace-portfolio) .wp-block-gallery.has-nested-images figure.wp-block-image:has(figcaption)::before,
-.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych).has-nested-images > figure.wp-block-image:has(figcaption)::before {
-	content: none;
-}
-
-:is(body.miklic-work main, .tumblr-portfolio, .matticspace-portfolio) :is(figure.wp-block-image, figure.wp-block-video, figure.wp-block-gallery) > figcaption,
-:is(body.miklic-work main, .tumblr-portfolio, .matticspace-portfolio) .wp-block-gallery.has-nested-images figure.wp-block-image > figcaption,
-.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) > figcaption,
-.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych).has-nested-images > figure.wp-block-image > figcaption,
-.tumblr-portfolio .tumblr-interactive-caption {
-	position: static;
-	margin: 0;
-	padding: 0.5rem 0 0;
-	overflow: visible;
-	background: none;
-	color: var(--miklic-muted, currentColor);
-	font-size: var(--wp--preset--font-size--small);
-	text-align: start;
-	text-shadow: none;
-}
-
-:is(.tumblr-portfolio, :is(.miklic-image-triptych, .observer-image-triptych)) {
-	--tumblr-media-gap: clamp(0.5rem, 2vw, 1.25rem);
-}
-
-.tumblr-portfolio .wp-block-columns {
-	gap: var(--tumblr-media-gap);
-}
-
-@media (min-width: 782px) {
-	.tumblr-portfolio .wp-block-columns:has(#explore) {
-		container-type: inline-size;
-		/* Match the Communities screenshot's ratio in the two equal columns. */
-		--tumblr-intro-media-height: calc((100cqi - var(--tumblr-media-gap)) / 2 * 3248 / 4880);
-	}
-
-	.tumblr-portfolio .wp-block-columns:has(#explore) :is(.wp-block-image img, #explore .miklic-video-preview > video) {
-		inline-size: 100%;
-		block-size: var(--tumblr-intro-media-height);
-		object-fit: cover;
-	}
-
-	#explore .miklic-video-preview > .miklic-video-poster {
-		object-fit: cover;
-	}
-}
-
-figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
-	position: relative;
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 0 var(--tumblr-media-gap);
-	align-items: start;
-	inline-size: min(100%, 64rem);
-	margin-inline: auto;
-	transform-origin: top left;
-}
-
-.tumblr-portfolio .tumblr-mobile-previews {
-	--tumblr-mobile-screens: 2;
-	display: grid;
-	grid-template-columns: repeat(calc(var(--tumblr-mobile-screens) + 3), minmax(0, 1fr));
-	gap: var(--tumblr-media-gap);
-	align-items: start;
-}
-
-.tumblr-mobile-previews:has(> .tumblr-mobile-communities.columns-3) {
-	--tumblr-mobile-screens: 3;
-}
-
-@media (max-width: 1024px) {
-	.tumblr-mobile-previews:has(> .tumblr-mobile-communities.columns-3) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
-
-.tumblr-mobile-previews > .tumblr-mobile-communities {
-	display: grid;
-	grid-template-columns: repeat(var(--tumblr-mobile-screens), minmax(0, 1fr));
-	grid-column: span var(--tumblr-mobile-screens);
-	gap: var(--tumblr-media-gap);
-}
-
-.tumblr-mobile-previews > :is(:is(.miklic-image-triptych, .observer-image-triptych), .miklic-triptych-slot) {
-	grid-column: span 3;
-	min-inline-size: 0;
-}
-
-.tumblr-mobile-previews > :is(.tumblr-mobile-communities, :is(.miklic-image-triptych, .observer-image-triptych), .miklic-triptych-slot) {
-	margin-block: 0;
-}
-
-.tumblr-mobile-communities.has-nested-images > figure.wp-block-image {
-	inline-size: 100% !important;
-	margin: 0;
-}
-
-@media (width <= 480px) {
-	.tumblr-portfolio .tumblr-mobile-previews .wp-block-gallery.has-nested-images > .wp-block-image > figcaption,
-	.tumblr-portfolio .tumblr-mobile-previews :is(.miklic-image-triptych, .observer-image-triptych) > figcaption,
-	.miklic-triptych-dialog .wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) > figcaption {
-		font-size: 0.6875rem;
-		hyphens: auto;
-	}
-}
-
-.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych).has-nested-images > figure.wp-block-image {
-	inline-size: 100% !important;
-	margin: 0;
-}
-
-.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) > figcaption {
-	grid-column: 1 / -1;
-}
-
-.miklic-triptych-dialog figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	translate: -50% -50%;
-	/* Three phone screenshots, with room for the shared caption. */
-	inline-size: min(calc(100vw - 2 * var(--side-space)), calc((100dvh - 2 * var(--end-space) - var(--caption-space, 3rem)) * 4680 / 3376 + 2 * var(--tumblr-media-gap)));
-	margin: 0;
-}
-
-.miklic-triptych-dialog .wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) figcaption {
-	color: #ddd;
-}
-
-.miklic-triptych-preview {
-	position: relative;
-	inline-size: 100%;
-}
-
-.wp-block-gallery.has-nested-images .wp-block-image .miklic-triptych-preview > img {
-	display: block;
-	inline-size: 100%;
-}
-
-.tumblr-interactive-row {
-	container-type: inline-size;
-}
-
-.tumblr-interactive-row .tumblr-video-upload {
-	/* Contain the iframe's cropped bottom margin inside the media frame. */
-	display: flow-root;
-	box-sizing: border-box;
-	inline-size: 100%;
-	border: 1px solid rgb(255 255 255 / 25%);
-	border-radius: var(--miklic-work-media-radius);
-	background: #001935;
-}
-
-.tumblr-video-upload {
-	overflow: clip;
-}
-
-.tumblr-video-upload-frame {
-	display: block;
-	inline-size: 100%;
-	block-size: max(43rem, 100svh);
-	border: 0;
-}
-
-@container (width > 582px) {
-	.tumblr-video-upload-frame {
-		/* Match the 24px gap above the buttons. Clip their extra 10px bottom margin. */
-		block-size: 678.75px;
-		margin-block-end: -10px;
-	}
-}
-
-:is(.miklic-video-expand, .miklic-triptych-expand) {
+.miklic-video-expand {
 	position: absolute;
 	inset: 0;
 	display: flex;
@@ -660,27 +343,12 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 	inset-block-end: min(3.5rem, 40%);
 }
 
-:is(.miklic-video-expand, .miklic-triptych-expand) svg {
+.miklic-video-expand svg {
 	box-sizing: content-box;
 	padding: 4px;
 }
 
-:is(.miklic-comparison-expand, .skills-demand-expand) {
-	position: absolute;
-	inset-block-start: 16px;
-	inset-inline-end: 16px;
-	z-index: 1;
-	display: grid;
-	place-items: center;
-	inline-size: 20px;
-	block-size: 20px;
-	padding: 0;
-	border: 0;
-	color: white;
-	cursor: pointer;
-}
-
-:is(.miklic-video-expand > *, .miklic-triptych-expand svg, .miklic-comparison-expand, .skills-demand-expand) {
+.miklic-video-expand > * {
 	border-radius: 4px;
 	background-color: rgb(90 90 90 / 25%);
 	backdrop-filter: blur(16px) saturate(180%);
@@ -704,11 +372,7 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 }
 
 .miklic-video-preview:hover .miklic-video-expand > *,
-.miklic-triptych-preview:hover .miklic-triptych-expand svg,
-.miklic-comparison-stage:hover .miklic-comparison-expand,
-.skills-demand:hover .skills-demand-expand,
-:root:not([data-miklic-lightbox-pointer]) :is(.miklic-video-expand, .miklic-triptych-expand):focus-visible > *,
-:root:not([data-miklic-lightbox-pointer]) :is(.miklic-comparison-expand, .skills-demand-expand):focus-visible {
+:root:not([data-miklic-lightbox-pointer]) .miklic-video-expand:focus-visible > * {
 	opacity: 1;
 }
 
@@ -717,13 +381,9 @@ figure.wp-block-gallery:is(.miklic-image-triptych, .observer-image-triptych) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	:is(.miklic-video-expand > *, .miklic-triptych-expand svg, .miklic-comparison-expand, .skills-demand-expand) {
+	.miklic-video-expand > * {
 		transition: opacity 200ms ease;
 	}
-}
-
-.miklic-image-dialog :is(.miklic-triptych-expand, .miklic-comparison-expand, .skills-demand-expand) {
-	display: none;
 }
 
 html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
@@ -822,15 +482,6 @@ body.miklic .wp-lightbox-overlay {
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
-	.miklic-triptych-dialog {
-		--caption-space: 1.5rem;
-	}
-
-	.miklic-triptych-dialog .wp-block-gallery > figcaption {
-		line-height: 1.25rem;
-		padding-block: 0.25rem 0;
-	}
-
 	.wp-lightbox-overlay .wp-lightbox-navigation-button {
 		bottom: 50%;
 		transform: translateY(50%);
@@ -894,7 +545,7 @@ body.miklic .wp-lightbox-overlay {
 }
 
 .miklic-video-expand:focus-visible,
-:root[data-miklic-lightbox-pointer] :is(.wp-lightbox-container .lightbox-trigger, .miklic-triptych-expand, .miklic-comparison-expand, .skills-demand-expand):focus {
+:root[data-miklic-lightbox-pointer] .wp-lightbox-container .lightbox-trigger:focus {
 	outline: none;
 }
 
@@ -903,7 +554,6 @@ body.miklic .wp-lightbox-overlay {
 	box-shadow: none;
 }
 
-:root:not([data-miklic-lightbox-pointer]) :is(.miklic-comparison-expand, .skills-demand-expand):focus-visible,
 :root:not([data-miklic-lightbox-pointer]) .miklic-video-expand:focus-visible > * {
 	outline: 3px auto -webkit-focus-ring-color;
 	outline-offset: 3px;
@@ -923,11 +573,6 @@ body.miklic :where(.has-accent-3-background-color, .has-contrast-background-colo
 
 :is(body.miklic, body.editor-styles-wrapper) header .has-accent-3-background-color {
 	--current-page-color: color-mix(in oklab, white, black var(--sky-night-mix));
-}
-
-/* Work's overnight ground is pure black. Reserve it for the current item. */
-body.miklic-work header .has-accent-3-background-color .wp-block-navigation a:not([aria-current="page"], :focus-visible) {
-	color: color-mix(in srgb, var(--miklic-ground), var(--miklic-ink) 14%);
 }
 
 body.miklic :where(.wp-block-site-title, .wp-block-post-title) a[href] {
@@ -1169,8 +814,7 @@ body.miklic:not(.editor-styles-wrapper) {
 	text-wrap: pretty;
 }
 
-p.centered-intro,
-body.miklic-balanced-intro .wp-block-post-content > p.alignwide.has-text-align-center.has-x-large-font-size:first-child {
+p.centered-intro {
 	text-wrap: balance;
 }
 
@@ -1520,13 +1164,14 @@ body.miklic .wp-block-search .wp-block-search__button {
 		/* Clip the light to the rounded rim so translucent faces still show the page through them. */
 		.sky-time-dialog,
 		.sky-time-track::before,
-		body.miklic:not(.miklic-work) :where(.wp-block-image, .wp-block-post-featured-image) img:not(
+		body.miklic:not(.miklic-no-sky) :where(.wp-block-image, .wp-block-post-featured-image) img:not(
 			.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]
 		),
 		body.miklic .wp-site-blocks input[type="file"]:not(:disabled)::file-selector-button,
 		body.miklic .wp-site-blocks :is(button, input, textarea, select, .wp-element-button, .wp-block-button__link):not(
 			:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, .has-border-color,
-			[class*="-gradient-background"], [style*="gradient("], [style*="url("],
+			/* Escape the parenthesis so CSS bundlers don't rewrite the selector as an asset path. */
+			[class*="-gradient-background"], [style*="gradient("], [style*="url\("],
 			input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="image"], [type="hidden"])
 		) {
 			border-color: transparent;

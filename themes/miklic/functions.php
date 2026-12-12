@@ -28,7 +28,7 @@ add_action(
 	'wp_body_open',
 	static function (): void {
 		?>
-		<p class="miklic-tiny-message" hidden><?php esc_html_e( 'Are you fucking with me?', 'miklic' ); ?></p>
+		<p class="miklic-tiny-message" hidden><?php echo esc_html( apply_filters( 'miklic_small_screen_message', __( 'Try a larger window.', 'miklic' ) ) ); ?></p>
 		<?php
 	}
 );
@@ -46,7 +46,7 @@ add_filter(
 		}
 
 		$figure_end = strrpos( $content, '</figure>' );
-		if ( false === $figure_end || str_contains( $content, 'class="work-preview-grid"' ) ) {
+		if ( false === $figure_end ) {
 			return $content;
 		}
 

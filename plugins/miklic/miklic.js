@@ -298,7 +298,7 @@
 			if (event.persisted) restorePreview();
 		});
 
-		if (!document.body.classList.contains("miklic-work")) enableSunrise();
+		if (!document.body.classList.contains("miklic-no-sky")) enableSunrise();
 		if ("HTMLDialogElement" in window) {
 			enableTimePicker();
 		}

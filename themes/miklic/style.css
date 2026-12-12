@@ -1,8 +1,8 @@
 /*
 Theme Name: Miklic
-Description: The block theme customizations for miklic.blog.
+Description: A child theme for Ipsum with responsive typography, navigation, post layouts, and comments.
 Template: ipsum
-Version: 1.0.14
+Version: 1.0.15
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 Requires at least: 7.2
@@ -19,13 +19,6 @@ body.miklic {
 
 	& > .wp-site-blocks {
 		--wp--style--global--wide-size: var(--miklic-wide-size);
-	}
-}
-
-@media (width <= 781px) {
-	/* Work's post-content block already supplies the site's mobile gutters. */
-	body.miklic-work > .wp-site-blocks {
-		--wp--style--global--wide-size: inherit;
 	}
 }
 
