@@ -4,11 +4,6 @@
 		"typography": {
 			"fontFamilies": [
 				{
-					"name": "National Park",
-					"slug": "national-park",
-					"fontFamily": "\"National Park\", sans-serif"
-				},
-				{
 					"name": "Libre Franklin",
 					"slug": "libre-franklin",
 					"fontFamily": "\"Libre Franklin\", sans-serif"
@@ -76,7 +71,7 @@
 			},
 			"core/site-tagline": {
 				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--national-park)",
+					"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
 					"fontWeight": "400"
 				}
 			},
@@ -103,7 +98,7 @@
 			},
 			"core/navigation": {
 				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--national-park)",
+					"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
 					"fontWeight": "400"
 				},
 				"elements": {

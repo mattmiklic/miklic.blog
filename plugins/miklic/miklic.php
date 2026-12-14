@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Header search, typography, lightboxes, and time-based sky colors for Ipsum and its child themes.
- * Version: 1.25.0
+ * Version: 1.26.3
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -21,7 +21,100 @@ if ( 'ipsum' !== get_template() ) {
 	return;
 }
 
-define( 'MIKLIC_VERSION', '1.25.0' );
+define( 'MIKLIC_VERSION', '1.26.3' );
+
+// Older Apple JPEGs describe the gain map in the second image's XMP.
+function miklic_has_apple_gain_map( string $path, string $header ): bool {
+	$mpf = strpos( $header, "MPF\0MM\0*" );
+	if ( false === $mpf || ! str_contains( $header, 'AMPF' ) ) {
+		return false;
+	}
+
+	// Apple's big-endian MP index stores two 16-byte entries in tag 0xB002.
+	// All offsets are relative to the TIFF header immediately after "MPF\0".
+	$tiff = $mpf + 4;
+	$tag  = strpos( $header, "\xb0\x02\x00\x07\x00\x00\x00\x20", $tiff );
+	if ( false === $tag || $tag + 12 > strlen( $header ) ) {
+		return false;
+	}
+	$second = $tiff + unpack( 'N', $header, $tag + 8 )[1] + 16;
+	if ( $second + 16 > strlen( $header ) ) {
+		return false;
+	}
+	$offset = $tiff + unpack( 'N', $header, $second + 8 )[1];
+	if ( $offset < $second + 16 || $offset >= filesize( $path ) ) {
+		return false;
+	}
+
+	$aux = file_get_contents( $path, false, null, $offset, 4096 );
+	return $aux && str_starts_with( $aux, "\xff\xd8" ) && str_contains( $aux, 'http://ns.apple.com/HDRGainMap/1.0/' );
+}
+
+// WordPress derivatives and CDN conversions can discard JPEG gain maps.
+function miklic_hdr_image_url( int $id ): string {
+	static $urls = array();
+	if ( isset( $urls[ $id ] ) ) {
+		return $urls[ $id ];
+	}
+	$urls[ $id ] = '';
+	if ( 'image/jpeg' !== get_post_mime_type( $id ) ) {
+		return '';
+	}
+
+	// Use the camera file for automatic rotation/scaling, never undo an editor crop.
+	$path = get_attached_file( $id );
+	if ( ! $path ) {
+		return '';
+	}
+	$original = preg_match( '/-(rotated|scaled)\.jpe?g$/i', $path );
+	if ( $original ) {
+		$path = wp_get_original_image_path( $id );
+	}
+	if ( ! $path || ! is_readable( $path ) ) {
+		return '';
+	}
+
+	// Inspect only JPEG headers. An MPF index alone can also mean a burst.
+	$header = file_get_contents( $path, false, null, 0, 65536 );
+	if ( $header && str_contains( $header, "MPF\0" ) &&
+		( str_contains( $header, "urn:iso:std:iso:ts:21496:-1\0" ) ||
+			str_contains( $header, 'http://ns.adobe.com/hdr-gain-map/1.0/' ) ||
+			miklic_has_apple_gain_map( $path, $header ) )
+	) {
+		$urls[ $id ] = (string) ( $original ? wp_get_original_image_url( $id ) : wp_get_attachment_url( $id ) );
+	}
+	return $urls[ $id ];
+}
+
+add_filter(
+	'render_block_core/image',
+	static function ( string $html, array $block ): string {
+		$id = $block['attrs']['id'] ?? 0;
+		if ( ! $id || ! is_singular() || is_feed() || is_admin() || wp_is_serving_rest_request() ) {
+			return $html;
+		}
+		$url = miklic_hdr_image_url( (int) $id );
+		$tags = new WP_HTML_Tag_Processor( $html );
+		if ( ! $url || ! $tags->next_tag( 'figure' ) ) {
+			return $html;
+		}
+
+		// Core registers the lightbox at priority 15, including its own srcset.
+		if ( $tags->has_class( 'wp-lightbox-container' ) ) {
+			$context = json_decode( (string) $tags->get_attribute( 'data-wp-context' ), true );
+			if ( ! empty( $context['imageId'] ) ) {
+				$image = array( 'uploadedSrc' => $url, 'lightboxSrcset' => false );
+				wp_interactivity_state( 'core/image', array( 'metadata' => array( $context['imageId'] => $image ) ) );
+			}
+		}
+		if ( $tags->next_tag( 'img' ) ) {
+			$tags->set_attribute( 'data-miklic-hdr', $url );
+		}
+		return $tags->get_updated_html();
+	},
+	20,
+	2
+);
 
 // Keep the locally activated weights from being supplemented by Jetpack's catalogue.
 add_filter(
