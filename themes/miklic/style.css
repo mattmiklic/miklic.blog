@@ -2,7 +2,7 @@
 Theme Name: Miklic
 Description: A child theme for Ipsum with responsive typography, navigation, post layouts, and comments.
 Template: ipsum
-Version: 1.0.27
+Version: 1.0.28
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 Requires at least: 7.2
@@ -308,14 +308,21 @@ header.wp-block-template-part .header-search-trigger > svg {
 			display: block;
 			justify-self: center;
 			box-sizing: border-box;
-			inline-size: 7ch;
-			max-inline-size: 100%;
+			inline-size: 100%;
 			margin: 0;
-			padding: 0.28em;
-			font-size: clamp(9px, 16vmin, 14px);
+			padding: 8px;
+			/* Fit two, three or four lines depending on the window shape. */
+			--message-width: calc(100dvw - 16px);
+			--message-height: calc(100dvh - 16px);
+			font-size: max(
+				9px,
+				min(var(--message-width) / 7.5, var(--message-height) / 2.4),
+				min(var(--message-width) / 4.5, var(--message-height) / 3.6),
+				min(var(--message-width) / 3.6, var(--message-height) / 4.8)
+			);
 			line-height: 1.2;
 			text-align: left;
-			text-wrap: pretty;
+			text-wrap: balance;
 			overflow-wrap: anywhere;
 		}
 	}

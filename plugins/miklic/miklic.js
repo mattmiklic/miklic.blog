@@ -378,6 +378,10 @@
 		const close = lightbox.querySelector(".wp-lightbox-close-button");
 		if (!close) return;
 
+		lightbox.addEventListener("click", event => {
+			if (event.target.closest(".lightbox-image-container")) close.click();
+		});
+
 		// Core ignores clicks before the inline image finishes loading. Honor the
 		// tap when it's ready, unless the reader has already moved on.
 		function open(image) {

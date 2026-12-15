@@ -409,6 +409,13 @@ body.miklic .wp-lightbox-overlay button {
 	fill: white !important;
 }
 
+/* Keep Core's photo dismissal available on keyboard focus and to screen readers. */
+body.miklic .wp-lightbox-overlay .wp-lightbox-close-button:not(:focus-visible),
+:root[data-miklic-lightbox-pointer] body.miklic .wp-lightbox-overlay .wp-lightbox-close-button {
+	clip-path: inset(50%);
+	pointer-events: none;
+}
+
 .miklic-video-preview {
 	position: relative;
 	border-radius: inherit;
@@ -734,10 +741,9 @@ body.miklic :where(.wp-block-site-title, .wp-block-post-title) a[href] {
 	max-inline-size: 100%;
 }
 
-/* Optically align the bright avatar with the softer comment background. */
+/* Match Ipsum's comment text inset while keeping the gap to the author. */
 body.miklic .wp-block-comments .wp-block-avatar {
-	position: relative;
-	left: 1px;
+	margin-inline-start: var(--wp--preset--spacing--30);
 }
 
 body.miklic .wp-block-avatar__link {
@@ -1182,12 +1188,27 @@ body.miklic header .miklic-navigation-panel {
 	}
 }
 
-/* The stacked tagline leaves room for inline navigation below Core's 600px breakpoint. */
-@media (22rem <= width < 600px) {
+@media (width < 600px) {
 	.wp-site-blocks > header .wp-block-site-tagline {
+		max-inline-size: 45vw;
 		text-wrap: balance;
-	}
 
+		/* Keep the space the tagline had just before the menu collapsed. */
+		@media (width < 22rem) {
+			max-inline-size: 8.125rem;
+		}
+	}
+}
+
+/* The sideways layout uses the viewport height as its available width. */
+@media screen and (width < 220px) and (height >= 22rem) {
+	.miklic-tiny-message ~ .wp-site-blocks > header .wp-block-site-tagline {
+		max-inline-size: 45dvh;
+	}
+}
+
+/* Keep the inline menu whenever the stacked header has enough room. */
+@media (22rem <= width < 600px), screen and (width < 220px) and (height >= 22rem) {
 	.wp-site-blocks > header nav.is-responsive {
 		flex-shrink: 0;
 
