@@ -18,6 +18,20 @@
 		}
 	}
 
+	if (isFrontEnd) {
+		for (const image of document.querySelectorAll(".wp-site-blocks :is(.wp-block-image, .wp-block-post-featured-image) img")) {
+			if (image.complete) continue;
+			image.classList.add("miklic-loading");
+			function clearPlaceholder() {
+				image.classList.remove("miklic-loading");
+				image.removeEventListener("load", clearPlaceholder);
+				image.removeEventListener("error", clearPlaceholder);
+			}
+			image.addEventListener("load", clearPlaceholder);
+			image.addEventListener("error", clearPlaceholder);
+		}
+	}
+
 	if (isFrontEnd && !CSS.supports("field-sizing", "content")) {
 		const comment = document.querySelector("#commentform textarea#comment");
 		if (comment) {
@@ -272,7 +286,11 @@
 			// Core supplies the image aspect ratio and thumbnail zoom coordinates.
 			// Refit those dimensions inside the overlay's actual viewport and gutters.
 			function fitLightboxImage() {
-				if (!lightbox.hasAttribute("aria-modal")) return;
+				if (!lightbox.hasAttribute("aria-modal")) {
+					root.style.removeProperty("--miklic-lightbox-scroll");
+					return;
+				}
+				root.style.setProperty("--miklic-lightbox-scroll", window.scrollY + "px");
 				const style = getComputedStyle(lightbox);
 				const width = parseFloat(style.getPropertyValue("--wp--lightbox-container-width"));
 				const height = parseFloat(style.getPropertyValue("--wp--lightbox-container-height"));

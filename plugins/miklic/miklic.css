@@ -514,6 +514,30 @@ html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
 	}
 }
 
+/* Safari clips fixed shadows at the toolbar. Anchor the mask to the document
+   at the locked scroll position and match the sky to the open scrim. */
+@supports (-webkit-touch-callout: none) {
+	@media (pointer: coarse) {
+		:root:has(.wp-lightbox-overlay[aria-modal="true"])::after {
+			position: absolute;
+			top: var(--miklic-lightbox-scroll, 0px);
+			bottom: auto;
+			height: 100dvh;
+		}
+
+		/* Fade the toolbar mask with Core's scrim while the modal is still mounted. */
+		@media (prefers-reduced-motion: no-preference) {
+			:root:has(.wp-lightbox-overlay.zoom.show-closing-animation[aria-modal="true"]:not(.active))::after {
+				animation: turn-off-visibility 400ms forwards;
+			}
+		}
+
+		body.miklic:has(.wp-lightbox-overlay.active[aria-modal="true"])::after {
+			background: #000;
+		}
+	}
+}
+
 /* Fit both of Core's image layers to the same available area and keep its zoom
    animation anchored to the size and position of the inline thumbnail. */
 body.miklic .wp-lightbox-overlay {
@@ -522,7 +546,8 @@ body.miklic .wp-lightbox-overlay {
 	--miklic-caption-space: 0px;
 	--miklic-fit: var(--miklic-lightbox-fit, 1);
 	--miklic-initial-scale: calc(var(--wp--lightbox-scale) / var(--miklic-fit));
-	--miklic-initial-top: calc(var(--wp--lightbox-initial-top-position) + var(--miklic-caption-space) / 2);
+	/* Core's zoom keyframes subtract 50vh, but this overlay centers at 50dvh. */
+	--miklic-initial-top: calc(var(--wp--lightbox-initial-top-position) + var(--miklic-caption-space) / 2 + 50vh - 50dvh);
 	box-sizing: border-box;
 	padding: max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom))
 		max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -546,8 +571,9 @@ body.miklic .wp-lightbox-overlay {
 	}
 
 	& .wp-block-image img {
-		width: calc(var(--wp--lightbox-image-width) * var(--miklic-fit));
-		height: calc(var(--wp--lightbox-image-height) * var(--miklic-fit));
+		/* Core copies inline thumbnail dimensions into the lightbox. */
+		width: calc(var(--wp--lightbox-image-width) * var(--miklic-fit)) !important;
+		height: calc(var(--wp--lightbox-image-height) * var(--miklic-fit)) !important;
 		min-width: 0;
 		min-height: 0;
 	}
@@ -569,12 +595,20 @@ body.miklic .wp-lightbox-overlay {
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
+	/* Keep Safari from enlarging captions based on the width of each photo. */
+	body.miklic :is(figcaption, .wp-lightbox-caption) {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+
 	body.miklic .wp-lightbox-overlay .wp-lightbox-caption-panel {
 		padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
 	}
 
 	body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
 		margin-inline: auto;
+		font-size: 1rem;
+		line-height: 1.4;
 	}
 
 	.wp-lightbox-overlay .wp-lightbox-navigation-button {
@@ -1247,6 +1281,35 @@ body.miklic .wp-block-search .wp-block-search__button {
 	border-radius: 999px;
 	background: var(--sky-time-spectrum);
 	--miklic-control-artwork: var(--sky-time-spectrum);
+}
+
+/* Keep the face still. Only the reflection on the existing rim moves. */
+@property --miklic-loading-angle {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0deg;
+}
+
+@keyframes miklic-loading-bevel {
+	to { --miklic-loading-angle: 1turn; }
+}
+
+@media (forced-colors: none) {
+	body.miklic .wp-site-blocks img.miklic-loading:not(.has-white-image-background *) {
+		background-color: color-mix(in oklab, var(--miklic-ink) 10%, transparent);
+	}
+
+	@supports (background-clip: border-area) {
+		@media (prefers-reduced-motion: no-preference) {
+			body.miklic:not(.miklic-no-sky) img.miklic-loading:not(.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]) {
+				--miklic-sky-bevel: linear-gradient(
+					calc(var(--miklic-light-angle) + var(--miklic-loading-angle)),
+					var(--miklic-edge-light), transparent 61%, var(--miklic-edge-shade)
+				);
+				animation: miklic-loading-bevel 2.4s linear 250ms infinite;
+			}
+		}
+	}
 }
 
 @supports (background-clip: border-area) {
