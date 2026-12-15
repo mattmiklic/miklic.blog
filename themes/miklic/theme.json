@@ -35,7 +35,18 @@
 			},
 			"h1": {
 				"typography": {
-					"fontWeight": "600"
+					"fontWeight": "600",
+					"letterSpacing": "0rem"
+				}
+			},
+			"h2": {
+				"typography": {
+					"letterSpacing": "0rem"
+				}
+			},
+			"h3": {
+				"typography": {
+					"letterSpacing": "0rem"
 				}
 			},
 			"button": {
@@ -51,7 +62,8 @@
 			"core/site-title": {
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
-					"fontWeight": "600"
+					"fontWeight": "600",
+					"letterSpacing": "0rem"
 				},
 				"elements": {
 					"link": {
@@ -72,7 +84,8 @@
 			"core/site-tagline": {
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--libre-franklin)",
-					"fontWeight": "400"
+					"fontWeight": "400",
+					"letterSpacing": "0rem"
 				}
 			},
 			"core/post-title": {
