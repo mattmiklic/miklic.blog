@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Header search, typography, lightboxes, and time-based sky colors for Ipsum and its child themes.
- * Version: 1.26.33
+ * Version: 1.26.35
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -21,7 +21,20 @@ if ( 'ipsum' !== get_template() ) {
 	return;
 }
 
-define( 'MIKLIC_VERSION', '1.26.33' );
+define( 'MIKLIC_VERSION', '1.26.35' );
+
+// Let Core open each gallery photo independently, without a navigation sequence.
+add_filter(
+	'render_block_context',
+	static function ( array $context, array $block ): array {
+		if ( 'core/gallery' === $block['blockName'] ) {
+			unset( $context['galleryId'] );
+		}
+		return $context;
+	},
+	20,
+	2
+);
 
 // Older Apple JPEGs describe the gain map in the second image's XMP.
 function miklic_has_apple_gain_map( string $path, string $header ): bool {
@@ -326,7 +339,7 @@ foreach ( array( 'post-title', 'post-excerpt' ) as $miklic_text_block ) {
 add_action(
 	'init',
 	static function (): void {
-		wp_register_script( 'miklic-lightbox-motion', plugins_url( 'lightbox-motion.js', __FILE__ ), array(), '1.23.41', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_register_script( 'miklic-lightbox-motion', plugins_url( 'lightbox-motion.js', __FILE__ ), array(), MIKLIC_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		register_block_style(
 			'core/image',
 			array(

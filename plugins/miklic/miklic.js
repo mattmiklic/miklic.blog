@@ -427,9 +427,7 @@
 			const dy = Math.abs(touch.clientY - origin.y);
 			const tap = !origin.moved && Math.hypot(dx, dy) <= 10 && event.timeStamp - origin.time < 500;
 			const enlarged = lightbox.contains(event.currentTarget);
-			// Leave horizontal gallery drags to Core. A standalone photo can swipe away in either direction.
-			const swipe = enlarged && Math.max(dx, dy) >= 50 &&
-				(dy > dx || !lightbox.querySelector(".wp-lightbox-navigation-button:not([hidden])"));
+			const swipe = enlarged && Math.max(dx, dy) >= 50;
 			if (!tap && !swipe) return;
 
 			// Skip Safari's synthesized hover/click and use Core's normal open and close actions once.
