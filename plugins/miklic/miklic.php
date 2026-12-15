@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Miklic
  * Description: Header search, typography, lightboxes, and time-based sky colors for Ipsum and its child themes.
- * Version: 1.26.3
+ * Version: 1.26.8
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * License: GNU General Public License v2 or later
@@ -21,7 +21,7 @@ if ( 'ipsum' !== get_template() ) {
 	return;
 }
 
-define( 'MIKLIC_VERSION', '1.26.3' );
+define( 'MIKLIC_VERSION', '1.26.8' );
 
 // Older Apple JPEGs describe the gain map in the second image's XMP.
 function miklic_has_apple_gain_map( string $path, string $header ): bool {
