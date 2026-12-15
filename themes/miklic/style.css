@@ -2,7 +2,7 @@
 Theme Name: Miklic
 Description: A child theme for Ipsum with responsive typography, navigation, post layouts, and comments.
 Template: ipsum
-Version: 1.0.21
+Version: 1.0.28
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 Requires at least: 7.2
@@ -149,29 +149,56 @@ header.wp-block-template-part .header-search-trigger > svg {
 	}
 }
 
-@media (hover: hover) and (forced-colors: none) {
+@media (forced-colors: none) {
 	.wp-site-blocks header.wp-block-template-part :is(
 		.header-search-trigger,
 		.wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *)
-	):hover:not(:focus-visible) {
-		background-color: var(--wp--preset--color--accent-5);
+	):is(:hover, :focus-visible) {
+		/* Match the title highlight without shrinking the 44px hit area. */
+		position: relative;
+		isolation: isolate;
+		background-color: transparent;
+
+		&::before {
+			content: "";
+			position: absolute;
+			z-index: -1;
+			inset-block: 0;
+			inset-inline: calc(var(--header-control-padding) - 0.12em - 2px);
+			margin: auto;
+			block-size: 1.5em;
+			border-radius: var(--miklic-link-radius, 4px);
+			clip-path: none;
+			pointer-events: none;
+		}
+
+		&.header-search-trigger::before {
+			inset-inline: 0;
+			inline-size: 1.3125rem;
+			block-size: 1.3125rem;
+		}
+
+		@media (hover: hover) {
+			&:hover:not(:focus-visible)::before {
+				background-color: var(--miklic-header-hover, var(--wp--preset--color--accent-5));
+			}
+		}
+
+		&:focus-visible {
+			outline: none;
+			color: var(--miklic-link-focus-text, var(--wp--preset--color--base));
+
+			&::before {
+				background-color: var(--miklic-link-focus-fill, var(--wp--preset--color--contrast));
+			}
+		}
 	}
-}
-
-.wp-site-blocks header.wp-block-template-part .wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *):focus-visible {
-	background-color: var(--miklic-link-highlight, var(--wp--preset--color--contrast));
-	color: var(--miklic-link-focus-text, var(--wp--preset--color--base));
-}
-
-header.wp-block-template-part .header-search-trigger:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 2px;
 }
 
 @media (width <= 782px) {
 	/* Keep the title highlight out of the narrow gap above the tagline. */
 	.wp-site-blocks header.wp-block-template-part .wp-block-site-title a[data-miklic-link-contour]:is(:hover, :focus-visible)::before {
-		clip-path: inset(0 0 var(--miklic-link-bleed) round 0.12em);
+		clip-path: inset(0 0 var(--miklic-link-bleed) round var(--miklic-link-radius, 4px));
 	}
 
 	/* Stack floated images in the text column, including older caption wrappers. */
@@ -215,7 +242,8 @@ header.wp-block-template-part .header-search-trigger:focus-visible {
 
 @media (forced-colors: active) {
 	header.wp-block-template-part .header-search-trigger:focus-visible {
-		outline-color: Highlight;
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
 	}
 
 	.wp-site-blocks header.wp-block-template-part .wp-block-navigation .wp-block-navigation-item__content:not(.is-menu-open *):focus-visible {
@@ -280,14 +308,21 @@ header.wp-block-template-part .header-search-trigger:focus-visible {
 			display: block;
 			justify-self: center;
 			box-sizing: border-box;
-			inline-size: 7ch;
-			max-inline-size: 100%;
+			inline-size: 100%;
 			margin: 0;
-			padding: 0.28em;
-			font-size: clamp(9px, 16vmin, 14px);
+			padding: 8px;
+			/* Fit two, three or four lines depending on the window shape. */
+			--message-width: calc(100dvw - 16px);
+			--message-height: calc(100dvh - 16px);
+			font-size: max(
+				9px,
+				min(var(--message-width) / 7.5, var(--message-height) / 2.4),
+				min(var(--message-width) / 4.5, var(--message-height) / 3.6),
+				min(var(--message-width) / 3.6, var(--message-height) / 4.8)
+			);
 			line-height: 1.2;
 			text-align: left;
-			text-wrap: pretty;
+			text-wrap: balance;
 			overflow-wrap: anywhere;
 		}
 	}

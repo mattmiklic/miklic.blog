@@ -82,6 +82,7 @@
 body.miklic,
 :root[data-miklic-sky] > body.editor-styles-wrapper {
 	--miklic-day-ground: #f7f8f9;
+	--miklic-link-radius: 4px;
 	--miklic-night-ground: #131922;
 	--miklic-ground: color-mix(in oklab, var(--miklic-day-ground), var(--miklic-night-ground) var(--sky-night-mix));
 	/* Fade the shared comment tint with the text across the sky. */
@@ -219,15 +220,39 @@ body.miklic,
 			}
 		}
 
-		/* Safari fills both bars with the canvas color when the page ends
-		   above the bottom bar. Bring the horizon back to that color. */
-		body.miklic.miklic-short-sky:not(.miklic-no-sky) {
-			background-image: none;
+		/* Safari clips the fixed sky at the toolbar. Let one fade scroll
+		   with the document so it also covers the portion behind the bar. */
+		@supports (-webkit-touch-callout: none) {
+			body.miklic.miklic-short-sky:not(.miklic-no-sky) {
+				animation: none;
+				background-image: none;
 
-			&::after {
-				background:
-					var(--miklic-sky-gradient) top / 100% 80% no-repeat,
-					linear-gradient(in oklab, var(--miklic-page-bottom), var(--miklic-page-top)) bottom / 100% calc(20% + 1px) no-repeat;
+				&::after {
+					background:
+						var(--miklic-sky-gradient) top / 100% 80% no-repeat,
+						linear-gradient(in oklab, var(--miklic-page-bottom), var(--miklic-page-top)) bottom / 100% calc(20% + 1px) no-repeat;
+				}
+			}
+
+			body.miklic:not(.miklic-no-sky, .miklic-short-sky) {
+				position: relative;
+
+				&::after {
+					z-index: -2;
+				}
+
+				/* Ipsum uses body::before for its post arrival animation. */
+				& > .wp-site-blocks::before {
+					content: "";
+					position: absolute;
+					inset: auto 0 0;
+					height: 20dvh;
+					z-index: -1;
+					pointer-events: none;
+					background: linear-gradient(in oklab, transparent, var(--miklic-page-top));
+					/* Cover fractional-pixel rounding at the canvas edge without adding scroll height. */
+					box-shadow: 0 1px var(--miklic-page-top);
+				}
 			}
 		}
 	}
@@ -382,6 +407,13 @@ body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
 body.miklic .wp-lightbox-overlay button {
 	color: white;
 	fill: white !important;
+}
+
+/* Keep Core's photo dismissal available on keyboard focus and to screen readers. */
+body.miklic .wp-lightbox-overlay .wp-lightbox-close-button:not(:focus-visible),
+:root[data-miklic-lightbox-pointer] body.miklic .wp-lightbox-overlay .wp-lightbox-close-button {
+	clip-path: inset(50%);
+	pointer-events: none;
 }
 
 .miklic-video-preview {
@@ -709,10 +741,44 @@ body.miklic :where(.wp-block-site-title, .wp-block-post-title) a[href] {
 	max-inline-size: 100%;
 }
 
+/* Match Ipsum's comment text inset while keeping the gap to the author. */
+body.miklic .wp-block-comments .wp-block-avatar {
+	margin-inline-start: var(--wp--preset--spacing--30);
+}
+
+body.miklic .wp-block-avatar__link {
+	display: inline-block;
+
+	@media (hover: hover) {
+		&:hover img {
+			filter: brightness(1.08);
+		}
+	}
+
+	&:focus-visible {
+		outline: none;
+
+		& img {
+			outline: 2px solid currentColor;
+			outline-offset: 3px;
+		}
+	}
+}
+
+/* Header controls need a visible hover even when the surface tint fades out. */
+body.miklic header {
+	--miklic-header-hover: color-mix(in oklab, var(--miklic-muted) 7%, transparent);
+}
+
+:root[data-miklic-sky-twilight] body.miklic :is(header, a[href], a[data-miklic-link-contour]) {
+	--miklic-twilight-highlight: color-mix(in srgb, var(--miklic-link-twilight-tint, var(--miklic-inverse-twilight-ink)) 22%, transparent);
+	--miklic-header-hover: var(--miklic-twilight-highlight);
+}
+
 body.miklic :is(.wp-site-blocks a[href], a[data-miklic-link-contour]):not(:where(
 	.wp-element-button, .wp-block-button__link, .wp-block-file__button,
 	.wp-block-image > a, .wp-block-post-featured-image > a, .wp-block-site-logo a,
-	.wp-block-social-links a, .screen-reader-text, :empty
+	.wp-block-avatar__link, .wp-block-social-links a, .screen-reader-text, :empty
 )) {
 	&:is(:hover, :focus-visible) {
 		--miklic-link-highlight: color-mix(in oklab, currentColor calc(12% - var(--miklic-twilight) * 0.12), transparent);
@@ -725,7 +791,7 @@ body.miklic :is(.wp-site-blocks a[href], a[data-miklic-link-contour]):not(:where
 
 	/* Shade away from the ink when the sky and text are closest in brightness. */
 	:where(:root[data-miklic-sky-twilight]) &:hover:not(:focus-visible) {
-		--miklic-link-highlight: color-mix(in srgb, var(--miklic-link-twilight-tint, var(--miklic-inverse-twilight-ink)) 22%, transparent);
+		--miklic-link-highlight: var(--miklic-twilight-highlight);
 	}
 
 	&:not([data-miklic-link-contour]) {
@@ -734,8 +800,8 @@ body.miklic :is(.wp-site-blocks a[href], a[data-miklic-link-contour]):not(:where
 		box-decoration-break: clone;
 
 		&:is(:hover, :focus-visible) {
-			--miklic-link-edge: calc(0.12em + 2px);
-			border-radius: 0.12em;
+			--miklic-link-edge: calc(0.12em + 1px);
+			border-radius: var(--miklic-link-radius);
 			background-color: var(--miklic-link-highlight);
 			box-shadow:
 				var(--miklic-link-edge) 0 var(--miklic-link-highlight),
@@ -991,6 +1057,64 @@ body.miklic .wp-site-blocks :is(textarea, select, input) {
 	--miklic-inset-shadow: inset calc(1.5px * var(--sky-light-x)) 2px 4px -1px color-mix(in srgb, var(--miklic-well-shade) calc(0.46 * var(--miklic-inset-shade-opacity)), transparent);
 }
 
+/* Keep Core's modal and focus handling, with a compact panel inside it. */
+body.miklic header .wp-block-navigation__responsive-container.is-menu-open:has(.miklic-navigation-panel) {
+	background: rgb(0 0 0 / 22%);
+	color: var(--miklic-ink);
+	animation: none;
+}
+
+body.miklic header .miklic-navigation-panel {
+	--miklic-panel-opacity: 94%;
+	position: fixed;
+	inset: var(--sky-time-inset) var(--sky-time-inset) auto;
+	margin: 0;
+	padding: 8px;
+	border-radius: 1rem;
+	box-shadow: var(--miklic-control-shadow);
+	color: var(--miklic-ink);
+
+	/* Keep a text dismissal available to assistive technology and keyboard users. */
+	& .wp-block-navigation-overlay-close {
+		margin: 0;
+		position: absolute;
+		inset: 8px 8px auto auto;
+
+		&:not(:focus-visible) {
+			clip-path: inset(50%);
+			pointer-events: none;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+		}
+	}
+
+	& .wp-block-navigation {
+		margin: 0;
+		gap: 0;
+		align-items: stretch;
+		text-transform: none;
+	}
+
+	& .wp-block-navigation-item > a.wp-block-navigation-item__content {
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		min-block-size: 44px;
+		width: 100%;
+		padding-inline: 12px;
+
+		&:is(:hover, :focus-visible) {
+			box-shadow: none;
+			border-radius: 8px;
+		}
+	}
+
+	& a[aria-current="page"] {
+		font-weight: 700;
+	}
+}
+
 .sky-time-dialog {
 	box-sizing: border-box;
 	inset: auto;
@@ -1064,18 +1188,49 @@ body.miklic .wp-site-blocks :is(textarea, select, input) {
 	}
 }
 
+@media (width < 600px) {
+	.wp-site-blocks > header .wp-block-site-tagline {
+		max-inline-size: 45vw;
+		text-wrap: balance;
+
+		/* Keep the space the tagline had just before the menu collapsed. */
+		@media (width < 22rem) {
+			max-inline-size: 8.125rem;
+		}
+	}
+}
+
+/* The sideways layout uses the viewport height as its available width. */
+@media screen and (width < 220px) and (height >= 22rem) {
+	.miklic-tiny-message ~ .wp-site-blocks > header .wp-block-site-tagline {
+		max-inline-size: 45dvh;
+	}
+}
+
+/* Keep the inline menu whenever the stacked header has enough room. */
+@media (22rem <= width < 600px), screen and (width < 220px) and (height >= 22rem) {
+	.wp-site-blocks > header nav.is-responsive {
+		flex-shrink: 0;
+
+		& > .wp-block-navigation__responsive-container-open:not(.always-shown) {
+			display: none;
+		}
+
+		& > .wp-block-navigation__responsive-container:not(.hidden-by-default, .is-menu-open) {
+			display: block;
+			position: relative;
+			width: 100%;
+
+			& .wp-block-navigation__responsive-container-close {
+				display: none;
+			}
+		}
+	}
+}
+
 @media (width < 700px) {
 	.wp-site-blocks > header .miklic-header-search-row {
 		column-gap: 0.375rem;
-	}
-
-	/* Switch the native navigation controls with the rest of the header. */
-	.wp-site-blocks > header nav.is-responsive > .wp-block-navigation__responsive-container-open {
-		display: flex;
-	}
-
-	.wp-site-blocks > header nav.is-responsive > .wp-block-navigation__responsive-container:not(.is-menu-open) {
-		display: none;
 	}
 
 	.wp-site-blocks > header > .wp-block-group > .is-layout-flex > .wp-block-group:has(> .wp-block-site-tagline) {
@@ -1224,11 +1379,11 @@ body.miklic .wp-block-search .wp-block-search__button:focus-visible {
 	outline-offset: 2px;
 }
 
-.sky-time-dialog,
+:is(.sky-time-dialog, .miklic-navigation-panel),
 body.miklic .wp-block-search .wp-block-search__button {
 	--miklic-control-frost: blur(6px);
 	border: 1px solid color-mix(in oklab, var(--miklic-ink) 16%, transparent);
-	background: color-mix(in srgb, var(--miklic-control-surface) 78%, transparent);
+	background: color-mix(in srgb, var(--miklic-control-surface) var(--miklic-panel-opacity, 78%), transparent);
 	-webkit-backdrop-filter: var(--miklic-control-frost);
 	backdrop-filter: var(--miklic-control-frost);
 }
@@ -1250,7 +1405,7 @@ body.miklic .wp-block-search .wp-block-search__button {
 
 /* Browsers that don't recognize these preferences still get the default glass. */
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-	.sky-time-dialog,
+	:is(.sky-time-dialog, .miklic-navigation-panel),
 	body.miklic .wp-block-search .wp-block-search__button {
 		background: var(--miklic-control-surface);
 		-webkit-backdrop-filter: none;
@@ -1295,13 +1450,13 @@ body.miklic .wp-block-search .wp-block-search__button {
 }
 
 @media (forced-colors: none) {
-	body.miklic .wp-site-blocks img.miklic-loading:not(.has-white-image-background *) {
+	body.miklic .wp-site-blocks img[data-miklic-loading]:not(.has-white-image-background *) {
 		background-color: color-mix(in oklab, var(--miklic-ink) 10%, transparent);
 	}
 
 	@supports (background-clip: border-area) {
 		@media (prefers-reduced-motion: no-preference) {
-			body.miklic:not(.miklic-no-sky) img.miklic-loading:not(.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]) {
+			body.miklic:not(.miklic-no-sky) img[data-miklic-loading]:not(.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]) {
 				--miklic-sky-bevel: linear-gradient(
 					calc(var(--miklic-light-angle) + var(--miklic-loading-angle)),
 					var(--miklic-edge-light), transparent 61%, var(--miklic-edge-shade)
@@ -1314,13 +1469,28 @@ body.miklic .wp-block-search .wp-block-search__button {
 
 @supports (background-clip: border-area) {
 	@media (forced-colors: none) {
+		body.home.miklic:not(.miklic-no-sky) figure.wp-block-post-featured-image:has(img:not(
+			.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]
+		)) {
+			& img {
+				box-sizing: border-box;
+				border-width: 1px;
+				border-style: solid;
+			}
+
+			/* Keep the tint inside the 10px rounded frame. */
+			&::before, &::after {
+				clip-path: inset(1px round 9px);
+			}
+		}
+
 		.sky-time-track::before {
 			--miklic-sky-bevel: var(--miklic-inset-bevel);
 			box-shadow: var(--miklic-inset-shadow);
 		}
 
 		/* Clip the light to the rounded rim so translucent faces still show the page through them. */
-		.sky-time-dialog,
+		:is(.sky-time-dialog, .miklic-navigation-panel),
 		.sky-time-track::before,
 		body.miklic:not(.miklic-no-sky) :where(.wp-block-image, .wp-block-post-featured-image) img:not(
 			.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]
@@ -1405,7 +1575,7 @@ body.miklic .wp-block-search .wp-block-search__button {
 
 @media (forced-colors: active) {
 	:root[data-miklic-sky] > body { background-image: none; }
-	.sky-time-dialog { border-color: CanvasText; }
+	:is(.sky-time-dialog, .miklic-navigation-panel) { border-color: CanvasText; }
 	body.miklic .wp-block-search .wp-block-search__button { border-color: CanvasText; }
 	body.miklic .wp-block-search .wp-block-search__button:focus-visible { outline-color: Highlight; }
 	.sky-time-track::before { background: Canvas; }
