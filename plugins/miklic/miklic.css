@@ -53,7 +53,6 @@
 	font-synthesis: none;
 
 	/* Existing Ipsum templates and blocks can still reference their original presets. */
-	--wp--preset--font-family--national-park: var(--wp--preset--font-family--libre-franklin, "National Park", sans-serif);
 	--wp--preset--font-family--manrope: var(--wp--preset--font-family--libre-franklin, "Manrope", sans-serif);
 	--wp--preset--font-family--inter: var(--wp--preset--font-family--libre-franklin, "Inter", sans-serif);
 	--wp--preset--font-family--archivo: var(--wp--preset--font-family--libre-franklin, "Archivo", sans-serif);
@@ -183,16 +182,21 @@ body.miklic,
 	);
 }
 
-/* Mobile Safari stretches fixed backgrounds over the whole document. Keep the
-   horizon in view for the replay and the dawn preview on long pages. */
-@media (pointer: coarse) and (width > 220px) and (forced-colors: none) {
-	:root:is([data-miklic-sunrise], [data-miklic-dawn]) > body.miklic:not(.miklic-no-sky)::before {
+/* Keep the sky on one viewport layer when a lightbox changes page scrolling.
+   The editor and the rotated tiny layout keep their own body backgrounds. */
+@media screen and (width > 220px) and (forced-colors: none) {
+	body.miklic:not(.miklic-no-sky) {
+		background-image: none;
+		background-attachment: scroll;
+	}
+
+	body.miklic:not(.miklic-no-sky)::after {
 		content: "";
 		position: fixed;
 		inset: 0;
 		z-index: -1;
 		pointer-events: none;
-		background-image: var(--miklic-sky-gradient);
+		background: var(--miklic-sky-gradient) no-repeat;
 	}
 }
 
@@ -290,9 +294,24 @@ body.miklic .wp-lightbox-overlay :is(.scrim, .wp-lightbox-caption-panel) {
 	background-color: #000 !important;
 }
 
+/* Keep the post and the overlay on the same vertical scroll axis in Safari. */
+:root:has(> body.miklic.single-post) {
+	overflow-x: clip;
+}
+
+body.miklic .wp-lightbox-overlay .wp-lightbox-caption-scroll {
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
 body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
 	margin-inline: 0;
 	color: #fff;
+	overflow-wrap: anywhere;
+
+	& a {
+		color: inherit;
+	}
 }
 
 body.miklic .wp-lightbox-overlay button {
@@ -448,7 +467,8 @@ body.miklic .wp-lightbox-overlay {
 	}
 
 	&:has(.wp-lightbox-caption-scroll:not([hidden])) {
-		--miklic-caption-space: 2rem;
+		/* Leave room for wrapped credits. Very long captions still scroll vertically. */
+		--miklic-caption-space: clamp(2rem, var(--miklic-caption-height, 2rem), 35dvh);
 		padding-bottom: calc(max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)) + var(--miklic-caption-space));
 	}
 
@@ -472,6 +492,8 @@ body.miklic .wp-lightbox-overlay {
 	}
 
 	& .wp-lightbox-caption-panel {
+		box-sizing: border-box;
+		max-width: 100%;
 		padding-block: 4px;
 		padding-inline: max(16px, calc((100% - var(--wp--lightbox-container-width) * var(--miklic-fit)) / 2));
 	}
@@ -482,6 +504,14 @@ body.miklic .wp-lightbox-overlay {
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
+	body.miklic .wp-lightbox-overlay .wp-lightbox-caption-panel {
+		padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+	}
+
+	body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
+		margin-inline: auto;
+	}
+
 	.wp-lightbox-overlay .wp-lightbox-navigation-button {
 		bottom: 50%;
 		transform: translateY(50%);

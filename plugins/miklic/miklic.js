@@ -3,6 +3,21 @@
 	const isFrontEnd = document.body?.classList.contains("miklic");
 	if (!isFrontEnd && window.frameElement?.name !== "editor-canvas") return;
 
+	// Keep responsive CDN sources on standard displays and when saving data.
+	if (isFrontEnd && !navigator.connection?.saveData) {
+		const hdr = matchMedia("(dynamic-range: high)");
+		for (const image of document.querySelectorAll("img[data-miklic-hdr]")) {
+			const sources = image.getAttribute("srcset");
+			function updateSource() {
+				if (hdr.matches) image.srcset = image.dataset.miklicHdr + " 1x";
+				else if (sources) image.srcset = sources;
+				else image.removeAttribute("srcset");
+			}
+			if (hdr.matches) updateSource();
+			hdr.addEventListener("change", updateSource);
+		}
+	}
+
 	if (isFrontEnd && !CSS.supports("field-sizing", "content")) {
 		const comment = document.querySelector("#commentform textarea#comment");
 		if (comment) {
@@ -271,6 +286,19 @@
 				if (fit > 0) document.body.style.setProperty("--miklic-lightbox-fit", fit);
 			}
 
+			const caption = lightbox.querySelector(".wp-lightbox-caption-panel");
+			if (caption) {
+				// Core replaces the overlay's inline style when switching photos.
+				new ResizeObserver(() => {
+					// Refitting also changes the available caption width. Defer the write.
+					requestAnimationFrame(() => {
+						const height = `${caption.offsetHeight}px`;
+						if (document.body.style.getPropertyValue("--miklic-caption-height") === height) return;
+						document.body.style.setProperty("--miklic-caption-height", height);
+						fitLightboxImage();
+					});
+				}).observe(caption);
+			}
 			new ResizeObserver(fitLightboxImage).observe(lightbox);
 			const observer = new MutationObserver(fitLightboxImage);
 			observer.observe(lightbox, { attributes: true, attributeFilter: ["style", "aria-modal"] });

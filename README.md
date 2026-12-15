@@ -23,7 +23,7 @@ The child theme declares `Template: ipsum` in [style.css](themes/miklic/style.cs
 3. Activate **Miklic** under Appearance → Themes and under Plugins. If **Observer Sky** or **Miklic Sky** is active, deactivate it before activating the Miklic plugin.
 4. Edit the checkout and rerun `scripts/install-local` to copy your changes. The script copies working files, including uncommitted edits. If you delete a source file, remove its installed copy too.
 
-For the intended typography, install and activate Libre Franklin and National Park through the WordPress Font Library under Appearance → Fonts. The theme includes sans-serif fallbacks.
+For the intended typography, install and activate Libre Franklin in weights 400 and 600, including italics, through the WordPress Font Library under Appearance → Fonts. The theme includes a sans-serif fallback.
 
 A fresh installation uses its own site title, tagline, menus, and posts. Set the optional introduction under Appearance → Editor → Patterns → Template parts → Homepage introduction, and add social links in the footer. The plugin can run without Jetpack. WordPress.com image CDN and Open Graph integrations use Jetpack when available.
 
