@@ -21,9 +21,10 @@
 	if (isFrontEnd) {
 		for (const image of document.querySelectorAll(".wp-site-blocks :is(.wp-block-image, .wp-block-post-featured-image) img")) {
 			if (image.complete) continue;
-			image.classList.add("miklic-loading");
+			// Core restores the original class list when the lightbox closes.
+			image.setAttribute("data-miklic-loading", "");
 			function clearPlaceholder() {
-				image.classList.remove("miklic-loading");
+				image.removeAttribute("data-miklic-loading");
 				image.removeEventListener("load", clearPlaceholder);
 				image.removeEventListener("error", clearPlaceholder);
 			}
@@ -361,6 +362,12 @@
 		if ("HTMLDialogElement" in window) {
 			enableTimePicker();
 		}
+		// Dismiss through Core so it also restores focus and page scrolling.
+		document.addEventListener("click", event => {
+			const overlay = event.target.closest("header .wp-block-navigation__responsive-container.is-menu-open");
+			if (!overlay || event.target.closest(".miklic-navigation-panel")) return;
+			overlay.querySelector(".miklic-navigation-panel .wp-block-navigation-overlay-close")?.click();
+		});
 		enableHeaderSearch();
 		enableResultsSelection();
 		enableLinkContours();
@@ -474,7 +481,7 @@
 	function enableLinkContours() {
 		if (!CSS.supports("clip-path", 'path("M 0 0 L 1 0 L 1 1 Z")')) return;
 
-		const links = document.querySelectorAll(":is(.wp-block-site-title, .wp-block-post-title) a[href], .wp-block-navigation a.wp-block-navigation-item__content[href]");
+		const links = document.querySelectorAll(":is(.wp-block-site-title, .wp-block-post-title) a[href], .wp-block-navigation a.wp-block-navigation-item__content[href]:not(.miklic-navigation-panel *)");
 		if (!links.length) return;
 
 		const observer = new ResizeObserver(entries => {
@@ -486,7 +493,9 @@
 
 	function updateLinkContour(link) {
 		const bounds = link.getBoundingClientRect();
-		const fontSize = parseFloat(getComputedStyle(link).fontSize);
+		const style = getComputedStyle(link);
+		const fontSize = parseFloat(style.fontSize);
+		const radius = parseFloat(style.getPropertyValue("--miklic-link-radius")) || 4;
 		const padding = fontSize * 0.12;
 		const inlinePadding = padding + 2;
 		const bleed = Math.max(padding * 2, inlinePadding);
@@ -528,7 +537,7 @@
 		const point = ([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`;
 		const toward = ([x, y], [otherX, otherY]) => {
 			const distance = Math.hypot(otherX - x, otherY - y);
-			const fraction = Math.min(0.5, padding / distance);
+			const fraction = Math.min(0.5, radius / distance);
 			return [x + (otherX - x) * fraction, y + (otherY - y) * fraction];
 		};
 		const path = corners.map((corner, index) => {
