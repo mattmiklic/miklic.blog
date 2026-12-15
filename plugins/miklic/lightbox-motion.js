@@ -132,6 +132,7 @@
 		dialog.addEventListener("pointerdown", event => { pressedBackdrop = event.target === dialog; });
 		dialog.addEventListener("click", event => {
 			if (pressedBackdrop && event.target === dialog) close();
+			else if (stage.matches(".wp-block-gallery") && event.target.matches("img:not(a img)")) close();
 		});
 		return { open };
 	}

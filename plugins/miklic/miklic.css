@@ -237,6 +237,12 @@ body.miklic,
 			body.miklic:not(.miklic-no-sky, .miklic-short-sky) {
 				position: relative;
 
+				/* WordPress resets the body's position for the mobile toolbar.
+				   Anchor the fade to the page without moving the toolbar. */
+				&.admin-bar > .wp-site-blocks {
+					position: relative;
+				}
+
 				&::after {
 					z-index: -2;
 				}
@@ -358,10 +364,15 @@ body.miklic .wp-lightbox-overlay :is(.scrim, .wp-lightbox-caption-panel) {
 	background-color: #000 !important;
 }
 
+@keyframes miklic-caption-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
 /* Core fades only the scrim during zoom. Reveal the opaque caption once it finishes. */
 @media (prefers-reduced-motion: no-preference) {
 	body.miklic .wp-lightbox-overlay.zoom.active .wp-lightbox-caption-panel {
-		animation: turn-on-visibility 120ms 400ms backwards;
+		animation: miklic-caption-in 120ms 400ms backwards;
 	}
 }
 
@@ -409,7 +420,9 @@ body.miklic .wp-lightbox-overlay button {
 	fill: white !important;
 }
 
-/* Keep Core's photo dismissal available on keyboard focus and to screen readers. */
+/* Keep lightbox dismissal available on keyboard focus and to screen readers. */
+:is(.miklic-video-close, .miklic-image-dialog:has(> .wp-block-gallery) .miklic-image-close):not(:focus-visible),
+:root[data-miklic-lightbox-pointer] :is(.miklic-video-close, .miklic-image-dialog:has(> .wp-block-gallery) .miklic-image-close),
 body.miklic .wp-lightbox-overlay .wp-lightbox-close-button:not(:focus-visible),
 :root[data-miklic-lightbox-pointer] body.miklic .wp-lightbox-overlay .wp-lightbox-close-button {
 	clip-path: inset(50%);
@@ -642,11 +655,6 @@ body.miklic .wp-lightbox-overlay {
 		font-size: 1rem;
 		line-height: 1.4;
 	}
-
-	.wp-lightbox-overlay .wp-lightbox-navigation-button {
-		bottom: 50%;
-		transform: translateY(50%);
-	}
 }
 
 :is(.miklic-video-scrim, .miklic-image-scrim) {
@@ -655,12 +663,58 @@ body.miklic .wp-lightbox-overlay {
 	pointer-events: none;
 }
 
+.miklic-video-dialog[open] {
+	/* Let the video set the column width, even when the caption is longer. */
+	grid-template-columns: max-content;
+	place-content: center;
+}
+
+.miklic-video-caption {
+	position: relative;
+	box-sizing: border-box;
+	width: min(100%, 40rem);
+	max-height: 35dvh;
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding-top: 8px;
+	contain: inline-size;
+	justify-self: start;
+	text-align: start;
+	text-wrap: pretty;
+	overflow-wrap: anywhere;
+	font-size: 1rem;
+	line-height: 1.4;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+/* As with photos, give captions a wider column on landscape phones. */
+@media (orientation: landscape) and (max-height: 540px) {
+	.miklic-video-dialog[open] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.miklic-video-caption {
+		justify-self: center;
+	}
+}
+
+.miklic-video-caption a {
+	color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.miklic-video-dialog[open] .miklic-video-caption {
+		animation: miklic-caption-in 120ms 400ms backwards;
+	}
+}
+
 .miklic-video-dialog .wp-block-video {
 	position: relative;
 	width: min(
 		var(--miklic-video-width),
 		calc(100vw - 2 * var(--side-space) - 2px),
-		calc((100dvh - 2 * var(--end-space) - 2px) * var(--miklic-video-ratio))
+		calc((100dvh - 2 * var(--end-space) - 2px - var(--caption-height, 0px)) * var(--miklic-video-ratio))
 	);
 	aspect-ratio: var(--miklic-video-ratio);
 	margin: 0;

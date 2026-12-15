@@ -14,8 +14,14 @@
 				<path fill="currentColor" d="m13.06 12 6.47-6.47-1.06-1.06L12 10.94 5.53 4.47 4.47 5.53 10.94 12l-6.47 6.47 1.06 1.06L12 13.06l6.47 6.47 1.06-1.06L13.06 12Z"/>
 			</svg>
 		</button>
-		<figure class="wp-block-video"><button type="button" class="miklic-video-play" hidden>Play</button></figure>`;
+		<figure class="wp-block-video"><button type="button" class="miklic-video-play" hidden>Play</button></figure>
+		<div class="miklic-video-caption" id="miklic-video-caption" hidden></div>`;
 	const stage = dialog.querySelector("figure");
+	const caption = dialog.querySelector(".miklic-video-caption");
+	function fitCaption() {
+		stage.style.setProperty("--caption-height", `${caption.offsetHeight}px`);
+	}
+	new ResizeObserver(fitCaption).observe(caption);
 	const play = stage.querySelector(".miklic-video-play");
 	const scrim = dialog.querySelector(".miklic-video-scrim");
 	const motion = window.miklicLightbox.createMotion(stage, scrim, { preserveAspectRatio: true });
@@ -215,7 +221,18 @@
 			updateSequences();
 			if (group) video.loop = loop;
 			dialog.setAttribute("aria-label", video.dataset.miklicVideoLabel);
+			const source = preview.parentElement.querySelector("figcaption");
+			caption.replaceChildren();
+			caption.hidden = !source?.textContent.trim();
+			if (!caption.hidden) {
+				caption.append(...source.cloneNode(true).childNodes);
+				dialog.setAttribute("aria-describedby", caption.id);
+			} else {
+				dialog.removeAttribute("aria-describedby");
+			}
 			dialog.showModal();
+			caption.scrollTop = 0;
+			fitCaption();
 			const deferPlay = reducedMotion.matches && Boolean(video.dataset.miklicSrc);
 			const shouldPlay = !reducedMotion.matches && (group || expandedOnly || !video.paused);
 			if (reducedMotion.matches) video.pause();
@@ -231,6 +248,8 @@
 	function closePlayer() {
 		if (!active || active.closing) return;
 		active.closing = true;
+		// Keep its space until the closing zoom has finished.
+		caption.style.visibility = "hidden";
 		if (active.expandedOnly || active.video.dataset.miklicPreviewSequence) active.video.pause();
 		motion.closeTo(active.preview.getBoundingClientRect(), restorePlayer);
 	}
@@ -242,6 +261,7 @@
 		movePlayer(video, preview, trigger);
 		preview.style.removeProperty("aspect-ratio");
 		dialog.close();
+		caption.style.removeProperty("visibility");
 		trigger.focus({ preventScroll: true });
 		active = null;
 		updatePreview();
@@ -262,9 +282,22 @@
 		event.preventDefault();
 		closePlayer();
 	});
+	// Preserve native taps and horizontal scrubbing on the video.
+	let start;
+	dialog.addEventListener("touchstart", event => {
+		start = event.touches.length === 1 && !caption.contains(event.target) ? event.touches[0] : null;
+	}, { passive: true });
+	dialog.addEventListener("touchend", event => {
+		if (!start || event.touches.length || event.defaultPrevented || window.visualViewport?.scale > 1) return;
+		const end = event.changedTouches[0];
+		const dy = Math.abs(end.clientY - start.clientY);
+		if (dy >= 50 && dy > Math.abs(end.clientX - start.clientX)) closePlayer();
+	}, { passive: true });
+
 	let pressedBackdrop = false;
 	dialog.addEventListener("pointerdown", event => { pressedBackdrop = event.target === dialog; });
 	dialog.addEventListener("click", event => {
 		if (pressedBackdrop && event.target === dialog) closePlayer();
+		else if (event.target === caption) closePlayer();
 	});
 })();
