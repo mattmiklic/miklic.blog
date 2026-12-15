@@ -92,7 +92,33 @@
 		video.play().catch(() => {});
 	}
 
+	// Videos sharing a sequence take turns in document order. Observe the
+	// preview slots so moving a player into the dialog doesn't change its turn.
+	const sequences = new Map();
+	const slotVideos = new WeakMap();
+	const visible = new Set();
+	function updateSequences() {
+		for (const sequence of sequences.values()) {
+			const video = sequence[0];
+			if (active || document.hidden || reducedMotion.matches || !visible.has(video)) {
+				if (active?.video !== video) video.pause();
+			} else if (video.paused) {
+				playPreview(video);
+			}
+		}
+	}
+
 	const threshold = 0.55;
+	const sequenceObserver = new IntersectionObserver(entries => {
+		for (const { target, intersectionRatio } of entries) {
+			const video = slotVideos.get(target);
+			if (intersectionRatio >= threshold) visible.add(video);
+			else visible.delete(video);
+		}
+		updateSequences();
+	}, { threshold });
+	document.addEventListener("visibilitychange", updateSequences);
+
 	const observer = new IntersectionObserver(entries => {
 		for (const { target: video, intersectionRatio } of entries) {
 			if (active?.video === video || reducedMotion.matches) continue;
@@ -116,6 +142,8 @@
 
 	for (const video of videos) {
 		const expandedOnly = Boolean(video.closest(".miklic-play-on-expand"));
+		const group = video.dataset.miklicPreviewSequence;
+		const loop = video.loop;
 		const previewControls = video.controls;
 		const preview = document.createElement("div");
 		preview.className = "miklic-video-preview";
@@ -130,6 +158,18 @@
 		video.before(preview);
 		movePlayer(video, preview);
 		preview.append(trigger);
+		if (group) {
+			if (!sequences.has(group)) sequences.set(group, []);
+			const sequence = sequences.get(group);
+			sequence.push(video);
+			slotVideos.set(preview, video);
+			sequenceObserver.observe(preview);
+			video.addEventListener("ended", () => {
+				if (active?.video === video || sequence[0] !== video) return;
+				sequence.push(sequence.shift());
+				updateSequences();
+			});
+		}
 		if (video.poster) {
 			const poster = preparePoster(video);
 			posters.set(video, poster);
@@ -143,7 +183,10 @@
 			const action = expandedOnly && !reducedMotion.matches ? "Play" : "Enlarge";
 			trigger.setAttribute("aria-label", `${action} ${video.dataset.miklicVideoLabel}`);
 			video.controls = previewControls && !expandedOnly && !reducedMotion.matches;
-			if (expandedOnly || reducedMotion.matches) {
+			if (group) {
+				video.loop = false;
+				updateSequences();
+			} else if (expandedOnly || reducedMotion.matches) {
 				observer.unobserve(video);
 				video.pause();
 				// For play-only previews, the paused video is the thumbnail.
@@ -169,10 +212,12 @@
 			preview.style.aspectRatio = `${bounds.width} / ${bounds.height}`;
 			observer.unobserve(video);
 			active = { video, preview, trigger, updatePreview, expandedOnly };
+			updateSequences();
+			if (group) video.loop = loop;
 			dialog.setAttribute("aria-label", video.dataset.miklicVideoLabel);
 			dialog.showModal();
 			const deferPlay = reducedMotion.matches && Boolean(video.dataset.miklicSrc);
-			const shouldPlay = !reducedMotion.matches && (expandedOnly || !video.paused);
+			const shouldPlay = !reducedMotion.matches && (group || expandedOnly || !video.paused);
 			if (reducedMotion.matches) video.pause();
 			if (!deferPlay) useSource(video, video.dataset.miklicSrc);
 			play.hidden = !deferPlay;
@@ -186,7 +231,7 @@
 	function closePlayer() {
 		if (!active || active.closing) return;
 		active.closing = true;
-		if (active.expandedOnly) active.video.pause();
+		if (active.expandedOnly || active.video.dataset.miklicPreviewSequence) active.video.pause();
 		motion.closeTo(active.preview.getBoundingClientRect(), restorePlayer);
 	}
 
@@ -200,6 +245,7 @@
 		trigger.focus({ preventScroll: true });
 		active = null;
 		updatePreview();
+		updateSequences();
 	}
 
 	play.addEventListener("click", () => {

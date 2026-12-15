@@ -164,6 +164,7 @@ body.miklic,
 
 	--miklic-sky-gradient: linear-gradient(180deg in oklab, var(--miklic-sky-top), var(--miklic-sky-center) 59%, var(--miklic-sky-bottom));
 	--miklic-page-top: var(--miklic-sky-top);
+	--miklic-page-bottom: var(--miklic-sky-bottom);
 	background-color: var(--miklic-sky-center);
 	background-image: var(--miklic-sky-gradient);
 	background-attachment: fixed;
@@ -175,10 +176,11 @@ body.miklic,
 	--miklic-dawn-peach: color-mix(in oklab, #ffb76e, #ae512f var(--sky-night-mix));
 	--miklic-dawn-orange: color-mix(in oklab, #f5844a, #a73f1d var(--sky-night-mix));
 	--miklic-lower-sky: color-mix(in oklab, var(--miklic-sky-center), var(--miklic-sky-bottom) 70%);
+	--miklic-page-bottom: color-mix(in oklab, var(--miklic-sky-bottom), var(--miklic-dawn-orange) min(70%, var(--sky-dawn)));
 	--miklic-sky-gradient: linear-gradient(180deg in oklab,
 		var(--miklic-sky-top), var(--miklic-sky-center) 59%,
 		color-mix(in oklab, var(--miklic-lower-sky), var(--miklic-dawn-peach) min(74%, var(--sky-dawn) * 0.85)) 87.7%,
-		color-mix(in oklab, var(--miklic-sky-bottom), var(--miklic-dawn-orange) min(70%, var(--sky-dawn)))
+		var(--miklic-page-bottom)
 	);
 }
 
@@ -186,6 +188,10 @@ body.miklic,
    The editor and the rotated tiny layout keep their own body backgrounds. */
 @media screen and (width > 220px) and (forced-colors: none) {
 	body.miklic:not(.miklic-no-sky) {
+		/* Keep the negative-z sky above the body fill when a lightbox paints the root black. */
+		isolation: isolate;
+		/* Safari can show only the canvas color behind the status bar at scroll position zero. */
+		background-color: var(--miklic-page-top);
 		background-image: none;
 		background-attachment: scroll;
 	}
@@ -198,6 +204,39 @@ body.miklic,
 		pointer-events: none;
 		background: var(--miklic-sky-gradient) no-repeat;
 	}
+
+	/* Safari can clip fixed layers at its floating bars. Paint the matching
+	   sky colors on the scrolling page behind them, even mid-article. */
+	@media (pointer: coarse) {
+		@supports (animation-timeline: scroll(root)) {
+			body.miklic:not(.miklic-no-sky) {
+				background-image: linear-gradient(var(--miklic-page-top) 50%, var(--miklic-page-bottom) 50%);
+				background-size: 100% 200dvh;
+				background-position: center;
+				background-repeat: no-repeat;
+				animation: miklic-sky-edges linear both;
+				animation-timeline: scroll(root);
+			}
+		}
+
+		/* Safari fills both bars with the canvas color when the page ends
+		   above the bottom bar. Bring the horizon back to that color. */
+		body.miklic.miklic-short-sky:not(.miklic-no-sky) {
+			background-image: none;
+
+			&::after {
+				background:
+					var(--miklic-sky-gradient) top / 100% 80% no-repeat,
+					linear-gradient(in oklab, var(--miklic-page-bottom), var(--miklic-page-top)) bottom / 100% calc(20% + 1px) no-repeat;
+			}
+		}
+	}
+}
+
+/* Keep the join behind the middle of the fixed sky, with room for either bar to resize. */
+@keyframes miklic-sky-edges {
+	from { background-position-y: -50dvh; }
+	to { background-position-y: calc(100% + 50dvh); }
 }
 
 @media (forced-colors: none) {
@@ -294,20 +333,46 @@ body.miklic .wp-lightbox-overlay :is(.scrim, .wp-lightbox-caption-panel) {
 	background-color: #000 !important;
 }
 
+/* Core fades only the scrim during zoom. Reveal the opaque caption once it finishes. */
+@media (prefers-reduced-motion: no-preference) {
+	body.miklic .wp-lightbox-overlay.zoom.active .wp-lightbox-caption-panel {
+		animation: turn-on-visibility 120ms 400ms backwards;
+	}
+}
+
 /* Keep the post and the overlay on the same vertical scroll axis in Safari. */
 :root:has(> body.miklic.single-post) {
 	overflow-x: clip;
 }
 
+@media (pointer: coarse) {
+	/* Keep swipes in the lightbox, including when the caption fits without scrolling. */
+	:root:has(body.miklic .wp-lightbox-overlay[aria-modal="true"]) {
+		overflow: hidden;
+		overscroll-behavior: none;
+	}
+
+	body.miklic .wp-lightbox-container :is(img, .lightbox-trigger) {
+		touch-action: manipulation;
+	}
+
+	body.miklic .wp-lightbox-overlay .lightbox-image-container {
+		touch-action: pinch-zoom;
+	}
+}
+
 body.miklic .wp-lightbox-overlay .wp-lightbox-caption-scroll {
 	overflow-x: hidden;
 	overflow-y: auto;
+	box-sizing: border-box;
+	padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
 	margin-inline: 0;
 	color: #fff;
 	overflow-wrap: anywhere;
+	text-wrap: pretty;
 
 	& a {
 		color: inherit;
@@ -449,6 +514,30 @@ html:has(:is(.miklic-video-dialog, .miklic-image-dialog)[open]) {
 	}
 }
 
+/* Safari clips fixed shadows at the toolbar. Anchor the mask to the document
+   at the locked scroll position and match the sky to the open scrim. */
+@supports (-webkit-touch-callout: none) {
+	@media (pointer: coarse) {
+		:root:has(.wp-lightbox-overlay[aria-modal="true"])::after {
+			position: absolute;
+			top: var(--miklic-lightbox-scroll, 0px);
+			bottom: auto;
+			height: 100dvh;
+		}
+
+		/* Fade the toolbar mask with Core's scrim while the modal is still mounted. */
+		@media (prefers-reduced-motion: no-preference) {
+			:root:has(.wp-lightbox-overlay.zoom.show-closing-animation[aria-modal="true"]:not(.active))::after {
+				animation: turn-off-visibility 400ms forwards;
+			}
+		}
+
+		body.miklic:has(.wp-lightbox-overlay.active[aria-modal="true"])::after {
+			background: #000;
+		}
+	}
+}
+
 /* Fit both of Core's image layers to the same available area and keep its zoom
    animation anchored to the size and position of the inline thumbnail. */
 body.miklic .wp-lightbox-overlay {
@@ -457,7 +546,8 @@ body.miklic .wp-lightbox-overlay {
 	--miklic-caption-space: 0px;
 	--miklic-fit: var(--miklic-lightbox-fit, 1);
 	--miklic-initial-scale: calc(var(--wp--lightbox-scale) / var(--miklic-fit));
-	--miklic-initial-top: calc(var(--wp--lightbox-initial-top-position) + var(--miklic-caption-space) / 2);
+	/* Core's zoom keyframes subtract 50vh, but this overlay centers at 50dvh. */
+	--miklic-initial-top: calc(var(--wp--lightbox-initial-top-position) + var(--miklic-caption-space) / 2 + 50vh - 50dvh);
 	box-sizing: border-box;
 	padding: max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom))
 		max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -481,8 +571,9 @@ body.miklic .wp-lightbox-overlay {
 	}
 
 	& .wp-block-image img {
-		width: calc(var(--wp--lightbox-image-width) * var(--miklic-fit));
-		height: calc(var(--wp--lightbox-image-height) * var(--miklic-fit));
+		/* Core copies inline thumbnail dimensions into the lightbox. */
+		width: calc(var(--wp--lightbox-image-width) * var(--miklic-fit)) !important;
+		height: calc(var(--wp--lightbox-image-height) * var(--miklic-fit)) !important;
 		min-width: 0;
 		min-height: 0;
 	}
@@ -504,12 +595,20 @@ body.miklic .wp-lightbox-overlay {
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
+	/* Keep Safari from enlarging captions based on the width of each photo. */
+	body.miklic :is(figcaption, .wp-lightbox-caption) {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+
 	body.miklic .wp-lightbox-overlay .wp-lightbox-caption-panel {
 		padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
 	}
 
 	body.miklic .wp-lightbox-overlay .wp-lightbox-caption {
 		margin-inline: auto;
+		font-size: 1rem;
+		line-height: 1.4;
 	}
 
 	.wp-lightbox-overlay .wp-lightbox-navigation-button {
@@ -1182,6 +1281,35 @@ body.miklic .wp-block-search .wp-block-search__button {
 	border-radius: 999px;
 	background: var(--sky-time-spectrum);
 	--miklic-control-artwork: var(--sky-time-spectrum);
+}
+
+/* Keep the face still. Only the reflection on the existing rim moves. */
+@property --miklic-loading-angle {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0deg;
+}
+
+@keyframes miklic-loading-bevel {
+	to { --miklic-loading-angle: 1turn; }
+}
+
+@media (forced-colors: none) {
+	body.miklic .wp-site-blocks img.miklic-loading:not(.has-white-image-background *) {
+		background-color: color-mix(in oklab, var(--miklic-ink) 10%, transparent);
+	}
+
+	@supports (background-clip: border-area) {
+		@media (prefers-reduced-motion: no-preference) {
+			body.miklic:not(.miklic-no-sky) img.miklic-loading:not(.is-style-borderless *, .has-border-color, .has-border-color *, [style*="border-color"]) {
+				--miklic-sky-bevel: linear-gradient(
+					calc(var(--miklic-light-angle) + var(--miklic-loading-angle)),
+					var(--miklic-edge-light), transparent 61%, var(--miklic-edge-shade)
+				);
+				animation: miklic-loading-bevel 2.4s linear 250ms infinite;
+			}
+		}
+	}
 }
 
 @supports (background-clip: border-area) {

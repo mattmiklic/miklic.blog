@@ -18,6 +18,20 @@
 		}
 	}
 
+	if (isFrontEnd) {
+		for (const image of document.querySelectorAll(".wp-site-blocks :is(.wp-block-image, .wp-block-post-featured-image) img")) {
+			if (image.complete) continue;
+			image.classList.add("miklic-loading");
+			function clearPlaceholder() {
+				image.classList.remove("miklic-loading");
+				image.removeEventListener("load", clearPlaceholder);
+				image.removeEventListener("error", clearPlaceholder);
+			}
+			image.addEventListener("load", clearPlaceholder);
+			image.addEventListener("error", clearPlaceholder);
+		}
+	}
+
 	if (isFrontEnd && !CSS.supports("field-sizing", "content")) {
 		const comment = document.querySelector("#commentform textarea#comment");
 		if (comment) {
@@ -267,10 +281,16 @@
 	if (isFrontEnd) {
 		const lightbox = document.querySelector(".wp-lightbox-overlay");
 		if (lightbox) {
+			enableLightboxGestures(lightbox);
+
 			// Core supplies the image aspect ratio and thumbnail zoom coordinates.
 			// Refit those dimensions inside the overlay's actual viewport and gutters.
 			function fitLightboxImage() {
-				if (!lightbox.hasAttribute("aria-modal")) return;
+				if (!lightbox.hasAttribute("aria-modal")) {
+					root.style.removeProperty("--miklic-lightbox-scroll");
+					return;
+				}
+				root.style.setProperty("--miklic-lightbox-scroll", window.scrollY + "px");
 				const style = getComputedStyle(lightbox);
 				const width = parseFloat(style.getPropertyValue("--wp--lightbox-container-width"));
 				const height = parseFloat(style.getPropertyValue("--wp--lightbox-container-height"));
@@ -326,7 +346,18 @@
 			if (event.persisted) restorePreview();
 		});
 
-		if (!document.body.classList.contains("miklic-no-sky")) enableSunrise();
+		if (!document.body.classList.contains("miklic-no-sky")) {
+			enableSunrise();
+			if (CSS.supports("-webkit-touch-callout", "none") && matchMedia("(pointer: coarse)").matches) {
+				// Include pages with a few pixels of overflow under Safari's toolbar.
+				const fitSky = () => document.body.classList.toggle(
+					"miklic-short-sky", root.scrollHeight < screen.height
+				);
+				new ResizeObserver(fitSky).observe(document.body);
+				window.addEventListener("resize", fitSky);
+				fitSky();
+			}
+		}
 		if ("HTMLDialogElement" in window) {
 			enableTimePicker();
 		}
@@ -334,6 +365,74 @@
 		enableResultsSelection();
 		enableLinkContours();
 		enableViewportTurn();
+	}
+
+	function enableLightboxGestures(lightbox) {
+		const close = lightbox.querySelector(".wp-lightbox-close-button");
+		if (!close) return;
+
+		// Core ignores clicks before the inline image finishes loading. Honor the
+		// tap when it's ready, unless the reader has already moved on.
+		function open(image) {
+			if (image.complete) {
+				image.click();
+				return;
+			}
+
+			const pending = new AbortController();
+			const { signal } = pending;
+			const cancel = () => pending.abort();
+			for (const type of ["pointerdown", "keydown", "scroll", "pagehide"]) {
+				window.addEventListener(type, cancel, { signal });
+			}
+			image.addEventListener("error", cancel, { signal });
+			image.addEventListener("load", () => {
+				cancel();
+				image.click();
+			}, { signal });
+		}
+
+		let start;
+		function begin(event) {
+			const touch = event.touches[0];
+			start = event.touches.length === 1 && !(window.visualViewport?.scale > 1)
+				? { x: touch.clientX, y: touch.clientY, time: event.timeStamp, moved: false }
+				: null;
+		}
+
+		function track(event) {
+			if (!start) return;
+			const touch = event.touches[0];
+			if (event.touches.length !== 1 || window.visualViewport?.scale > 1) start = null;
+			else if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10) start.moved = true;
+		}
+
+		function finish(event) {
+			const origin = start;
+			start = null;
+			if (!origin || event.touches.length || event.defaultPrevented || window.visualViewport?.scale > 1) return;
+			const touch = event.changedTouches[0];
+			const dx = Math.abs(touch.clientX - origin.x);
+			const dy = Math.abs(touch.clientY - origin.y);
+			const tap = !origin.moved && Math.hypot(dx, dy) <= 10 && event.timeStamp - origin.time < 500;
+			const enlarged = lightbox.contains(event.currentTarget);
+			// Leave horizontal gallery drags to Core. A standalone photo can swipe away in either direction.
+			const swipe = enlarged && Math.max(dx, dy) >= 50 &&
+				(dy > dx || !lightbox.querySelector(".wp-lightbox-navigation-button:not([hidden])"));
+			if (!tap && !swipe) return;
+
+			// Skip Safari's synthesized hover/click and use Core's normal open and close actions once.
+			if (event.cancelable) event.preventDefault();
+			if (enlarged) close.click();
+			else open(event.currentTarget);
+		}
+
+		for (const photo of document.querySelectorAll(".wp-lightbox-container > img, .wp-lightbox-overlay .lightbox-image-container")) {
+			photo.addEventListener("touchstart", begin, { passive: true });
+			photo.addEventListener("touchmove", track, { passive: true });
+			photo.addEventListener("touchcancel", () => { start = null; });
+			photo.addEventListener("touchend", finish);
+		}
 	}
 
 	function enableViewportTurn() {
